@@ -1,0 +1,62 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "public/terms.html"
+        ],
+        "createdAt": "2026-11-27T20:28:25.376Z",
+        "reason": "Agent triage: false positive. Detector reads the prefers-color-scheme:dark tokens (#f1edef, #b4adb1) against the light background. Light mode: #1d1a1c and #5f5a5d on #fff (6.9:1); dark mode 8:1 on #141214; both checked in the render."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "public/refund.html"
+        ],
+        "createdAt": "2026-11-27T20:28:25.507Z",
+        "reason": "Agent triage: false positive. Detector reads the prefers-color-scheme:dark tokens (#f1edef, #b4adb1) against the light background. Light mode: #1d1a1c and #5f5a5d on #fff (6.9:1); dark mode 8:1 on #141214; both checked in the render."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "public/privacy.html"
+        ],
+        "createdAt": "2026-11-27T20:28:25.621Z",
+        "reason": "Agent triage: false positive. Detector reads the prefers-color-scheme:dark tokens (#f1edef, #b4adb1) against the light background. Light mode: #1d1a1c and #5f5a5d on #fff (6.9:1); dark mode 8:1 on #141214; both checked in the render."
+      },
+      {
+        "rule": "oversized-h1",
+        "value": "*",
+        "files": [
+          "public/terms.html"
+        ],
+        "createdAt": "2026-11-27T20:28:25.749Z",
+        "reason": "Agent triage: false positive. h1 is clamp(2rem,4.2vw,2.75rem), measured 44px at 1280 and 32px at 375; the detector mis-evaluates the vw unit."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "public/delete-account.html"
+        ],
+        "createdAt": "2026-11-27T20:42:13.812Z",
+        "reason": "Agent triage: false positive. Detector reads the prefers-color-scheme:dark tokens against the light background. Light mode #1d1a1c/#5f5a5d on #fff (6.9:1); dark mode 8:1 on #141214; checked in the render."
+      },
+      {
+        "rule": "oversized-h1",
+        "value": "*",
+        "files": [
+          "public/delete-account.html"
+        ],
+        "createdAt": "2026-11-27T20:42:13.948Z",
+        "reason": "Agent triage: false positive. h1 is clamp(2rem,4.2vw,2.75rem), measured 44px at 1280 and 32px at 375; the detector mis-evaluates the vw unit."
+      }
+    ]
+  }
+}

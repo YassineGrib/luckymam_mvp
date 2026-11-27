@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supprimer mon compte | Luckymam</title>
+<meta name="description" content="Supprimez votre compte Luckymam depuis l'application ou en envoyant une demande par e-mail.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#1d1a1c;--muted:#5f5a5d;--line:#e7e2e5;--accent:#a7316e;--on-accent:#fff;--note:#f6f2f4;--mark:#ffecb0;--mark-ink:#3b2e00}
+@media (prefers-color-scheme:dark){:root{--bg:#141214;--ink:#f1edef;--muted:#b4adb1;--line:#2d292c;--accent:#ee86b4;--on-accent:#1a0a12;--note:#1d1a1c;--mark:#4a3d12;--mark-ink:#ffe9a8}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.7 "IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif}
+::selection{background:var(--accent);color:var(--on-accent)}
+a{color:var(--accent);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.skip{position:absolute;inset-inline-start:1rem;top:-4rem;background:var(--ink);color:var(--bg);padding:.6rem 1rem;z-index:10;transition:top .15s}
+.skip:focus{top:1rem}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;max-width:68rem;margin-inline:auto;padding:1rem 1.5rem}
+.brand{display:inline-flex;align-items:center;gap:.6rem;color:var(--ink);text-decoration:none;font-weight:600;font-size:1.125rem}
+.brand img{width:28px;height:28px;object-fit:contain}
+.langs{display:flex;gap:.25rem}
+.langs button{font:inherit;font-size:.9375rem;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:.4rem .6rem;min-height:44px;cursor:pointer;transition:color .15s,border-color .15s}
+.langs button:hover{color:var(--ink)}
+.langs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
+.back{display:block;max-width:68rem;margin:.5rem auto 0;padding-inline:1.5rem;font-size:.9375rem}
+.doc{max-width:68rem;margin-inline:auto;padding:2rem 1.5rem 4rem;display:grid;grid-template-columns:minmax(0,15rem) minmax(0,42rem);gap:3.5rem;justify-content:center}
+.doc[hidden]{display:none}
+.toc{position:sticky;top:1.5rem;align-self:start;font-size:.9375rem;line-height:1.45}
+.toc-title{margin:0 0 .75rem;font-weight:600;color:var(--muted);font-size:.875rem;letter-spacing:.02em}
+.toc ol{list-style:none;margin:0;padding:0;border-inline-start:1px solid var(--line)}
+.toc li a{display:block;padding:.4rem 0 .4rem 1rem;padding-inline:1rem 0;color:var(--muted);text-decoration:none}
+.toc li a:hover{color:var(--accent)}
+.doc-head{padding-bottom:2rem;border-bottom:1px solid var(--line)}
+h1{margin:0 0 1rem;font-size:clamp(2rem,4.2vw,2.75rem);line-height:1.15;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.lede{margin:0 0 1.25rem;font-size:1.1875rem;color:var(--muted);text-wrap:pretty}
+.meta{margin:0;font-size:.9375rem;color:var(--muted);font-variant-numeric:tabular-nums}
+section{padding-top:2.75rem;scroll-margin-top:1rem}
+h2{margin:0 0 1rem;font-size:1.5rem;line-height:1.3;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0 0 1rem;text-wrap:pretty}
+ul{margin:0 0 1rem;padding-inline-start:1.25rem}
+li{margin-bottom:.5rem;padding-inline-start:.25rem}
+li::marker{color:var(--muted)}
+strong{font-weight:600}
+.note{margin:1.25rem 0;padding:1rem 1.125rem;background:var(--note);border-radius:8px;font-size:1rem}
+mark{background:var(--mark);color:var(--mark-ink);padding:.05em .3em;border-radius:3px}
+.doc-foot{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--line);font-size:.9375rem;color:var(--muted)}
+.links{list-style:none;padding:0;margin:0 0 1rem;display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
+.links li{margin:0;padding:0}
+.rights{margin:0}
+@media (max-width:860px){.doc{grid-template-columns:minmax(0,1fr);gap:2rem;padding-top:1rem}.toc{display:none}}
+@media (max-width:480px){.bar{padding-inline:1rem}.langs button{padding-inline:.4rem;font-size:.875rem}.brand{font-size:1rem}.doc{padding-inline:1rem}.back{padding-inline:1rem}}
+@media print{.bar,.back,.toc,.skip{display:none}.doc{display:block;padding:0}body{background:#fff;color:#000;font-size:11pt}a{color:#000}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.steps{padding-inline-start:1.5rem}.steps li{padding-inline-start:.25rem}
+.del-form{display:grid;gap:1.25rem;margin-top:1.25rem;max-width:34rem}
+.del-form label{display:grid;gap:.4rem;font-weight:500;font-size:1rem}
+.del-form input[type=email],.del-form input[type=text],.del-form select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--muted);border-radius:6px;padding:.7rem .85rem;min-height:44px;width:100%}
+.del-form input:focus-visible,.del-form select:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.del-form .check{display:flex;gap:.75rem;align-items:flex-start;font-weight:400;font-size:.9375rem;color:var(--muted)}
+.del-form .check input{width:1.25rem;height:1.25rem;margin-top:.2rem;accent-color:var(--accent);flex:none}
+.del-form button{justify-self:start;font:inherit;font-weight:600;color:var(--on-accent);background:var(--accent);border:0;border-radius:6px;padding:.8rem 1.4rem;min-height:44px;cursor:pointer;transition:filter .15s,transform .1s}
+.del-form button:hover{filter:brightness(1.08)}.del-form button:active{transform:translateY(1px)}
+.form-status{margin:0;padding:.9rem 1rem;background:var(--note);border-radius:8px;font-size:.9375rem}
+.field-error{color:var(--accent);font-size:.875rem;font-weight:500}
+</style>
+</head>
+<body data-page="delete-account">
+<a class="skip" href="#main" id="skip">Aller au contenu</a>
+<header class="bar">
+<a class="brand" href="/"><img src="/logo.png" alt="" width="28" height="28"><span>Luckymam</span></a>
+<div class="langs" role="group" aria-label="Langue"><button type="button" lang="fr" data-lang="fr" aria-pressed="true">Français</button><button type="button" lang="ar" data-lang="ar" aria-pressed="false">العربية</button><button type="button" lang="en" data-lang="en" aria-pressed="false">English</button></div>
+</header>
+<main id="main">
+<article class="doc" lang="fr" dir="ltr">
+<nav class="toc" aria-label="Sur cette page"><p class="toc-title">Sur cette page</p><ol><li><a href="#fr-s1">Depuis l'application</a></li><li><a href="#fr-s2">Sans l'application</a></li><li><a href="#fr-s3">Données supprimées</a></li><li><a href="#fr-s4">Données conservées temporairement</a></li></ol></nav>
+<div class="body">
+<header class="doc-head"><h1>Suppression définitive du compte et des données</h1><p class="lede">Nous respectons pleinement votre vie privée. Vous pouvez supprimer votre compte directement dans l'application ou via le formulaire ci-dessous sans avoir à réinstaller l'application.</p></header>
+<section aria-labelledby="fr-s1"><h2 id="fr-s1">Depuis l'application</h2><ol class="steps"><li>Ouvrez l'application <strong>LuckyMam</strong> et connectez-vous.</li><li>Rendez-vous dans l'onglet <strong>Profil</strong> en bas à droite.</li><li>Faites défiler vers le bas et cliquez sur <strong>« Supprimer mon compte »</strong>.</li><li>Confirmez dans la boîte de dialogue : vos données sont supprimées immédiatement.</li></ol></section>
+<section aria-labelledby="fr-s2"><h2 id="fr-s2">Sans l'application</h2>
+<p>Indiquez l'adresse e-mail associée à votre compte LuckyMam pour vérification et suppression intégrale des données.</p>
+<form class="del-form" data-lang="fr" novalidate>
+<label>Adresse e-mail du compte<input type="email" name="email" required autocomplete="email" placeholder="nom@exemple.com"></label>
+<label>Nom complet (facultatif)<input type="text" name="name" autocomplete="name"></label>
+<label>Motif de suppression (facultatif)<select name="reason"><option value="no_longer_needed">Je n'ai plus besoin de l'application</option><option value="privacy_concerns">Motifs liés à la confidentialité</option><option value="new_account">Création d'un nouveau compte</option><option value="other">Autre motif</option></select></label>
+<label class="check"><input type="checkbox" name="confirm" required><span>Je confirme ma volonté de supprimer définitivement mon compte LuckyMam et j'accepte la suppression irréversible de tous mes souvenirs et données de santé.</span></label>
+<button type="submit">Préparer la demande par e-mail</button>
+<p class="form-status" role="status" hidden data-ok="Votre application de messagerie vient de s'ouvrir avec la demande. Envoyez le message pour la finaliser. Si rien ne s'est ouvert, écrivez à privacy@luckymam.com.dz en indiquant l'e-mail de votre compte."></p>
+</form></section>
+<section aria-labelledby="fr-s3"><h2 id="fr-s3">Données supprimées</h2><ul><li>Données de profil (nom, e-mail, photo de profil)</li><li>Dossiers des enfants et suivi de grossesse</li><li>Toutes les capsules de photos, vocaux et souvenirs</li><li>Historique vaccinal et mesures de santé</li><li>Jetons de notification et préférences</li></ul></section>
+<section aria-labelledby="fr-s4"><h2 id="fr-s4">Données conservées temporairement</h2><p>Les factures et justificatifs de commandes d'impression d'albums physiques sont conservés exclusivement pour répondre aux obligations comptables et fiscales de la législation algérienne.</p></section>
+<footer class="doc-foot">
+<ul class="links" aria-label="Documents légaux">
+<li><a href="/terms.html">Conditions de vente et d’utilisation</a></li>
+<li><a href="/refund.html">Retours et remboursements</a></li>
+<li><a href="/privacy.html">Confidentialité</a></li>
+</ul>
+<p class="rights">© 2026 Luckymam · EURL luckymam, Algérie · <a href="mailto:privacy@luckymam.com.dz">privacy@luckymam.com.dz</a></p>
+</footer></div></article>
+<article class="doc" lang="ar" dir="rtl" hidden>
+<nav class="toc" aria-label="في هذه الصفحة"><p class="toc-title">في هذه الصفحة</p><ol><li><a href="#ar-s1">من داخل التطبيق</a></li><li><a href="#ar-s2">بدون التطبيق</a></li><li><a href="#ar-s3">البيانات التي تُحذف</a></li><li><a href="#ar-s4">بيانات تُحفظ مؤقتًا</a></li></ol></nav>
+<div class="body">
+<header class="doc-head"><h1>طلب حذف الحساب والبيانات نهائياً</h1><p class="lede">نحترم خصوصيتك بالكامل. يمكنك حذف حسابك وجميع بياناتك إما مباشرة وفوراً من داخل التطبيق، أو عبر تعبئة النموذج أدناه دون الحاجة لتثبيت التطبيق.</p></header>
+<section aria-labelledby="ar-s1"><h2 id="ar-s1">من داخل التطبيق</h2><ol class="steps"><li>افتحي تطبيق <strong>LuckyMam</strong> وسجّلي الدخول.</li><li>توجّهي إلى تبويب <strong>الملف الشخصي (Profile)</strong> في أسفل الشاشة.</li><li>انزلي لأسفل الصفحة واضغطي على الزر الأحمر <strong>"حذف الحساب نهائياً"</strong>.</li><li>أكدي الحذف في النافذة المنبثقة، وسيتم مسح الحساب وقواعد البيانات فوراً.</li></ol></section>
+<section aria-labelledby="ar-s2"><h2 id="ar-s2">بدون التطبيق</h2>
+<p>أدخلي عنوان البريد الإلكتروني المسجل في حساب لاكي مام ليتم التحقق منه وحذف البيانات المرتبطة به.</p>
+<form class="del-form" data-lang="ar" novalidate>
+<label>البريد الإلكتروني المرتبط بالحساب<input type="email" name="email" required autocomplete="email" placeholder="nom@exemple.com"></label>
+<label>الاسم الكامل (اختياري)<input type="text" name="name" autocomplete="name"></label>
+<label>سبب حذف الحساب (اختياري)<select name="reason"><option value="no_longer_needed">لم أعد بحاجة لاستخدام التطبيق</option><option value="privacy_concerns">أسباب تتعلق بالخصوصية</option><option value="new_account">أرغب في إنشاء حساب جديد ببيانات أخرى</option><option value="other">سبب آخر</option></select></label>
+<label class="check"><input type="checkbox" name="confirm" required><span>أؤكد رغبتي في حذف حسابي بـ LuckyMam نهائياً، وأدرك أن هذا الإجراء سيؤدي إلى مسح ذكريات أطفالي والصور والبيانات المسجلة ولا يمكن التراجع عنه.</span></label>
+<button type="submit">تجهيز الطلب بالبريد الإلكتروني</button>
+<p class="form-status" role="status" hidden data-ok="فُتح تطبيق البريد لديك مع الطلب جاهزًا. أرسلي الرسالة لإتمام الطلب. إن لم يُفتح شيء، راسلينا على privacy@luckymam.com.dz مع ذكر البريد المسجل في حسابك."></p>
+</form></section>
+<section aria-labelledby="ar-s3"><h2 id="ar-s3">البيانات التي تُحذف</h2><ul><li>بيانات الحساب الشخصي (الاسم، البريد الإلكتروني، الصورة)</li><li>ملفات وسجلات الأطفال ومراحل الحمل</li><li>جميع كبسولات الصور والذكريات والتسجيلات الصوتية</li><li>سجلات تتبع اللقاحات والقياسات الطبية</li><li>رموز الإشعارات وتاريخ التنبيهات</li></ul></section>
+<section aria-labelledby="ar-s4"><h2 id="ar-s4">بيانات تُحفظ مؤقتًا</h2><p>فواتير وسجلات طلبات طباعة الألبوم المادي وشحنه (إن وُجدت) يتم الاحتفاظ بها لأغراض الالتزام الضريبي والمحاسبي وفق ما يفرضه القانون التجاري الجزائري، ولا تُستخدم لأي غرض آخر.</p></section>
+<footer class="doc-foot">
+<ul class="links" aria-label="الوثائق القانونية">
+<li><a href="/terms.html">شروط البيع والاستخدام</a></li>
+<li><a href="/refund.html">الاسترجاع والتعويض</a></li>
+<li><a href="/privacy.html">الخصوصية</a></li>
+</ul>
+<p class="rights">© 2026 Luckymam · EURL luckymam، الجزائر · <a href="mailto:privacy@luckymam.com.dz">privacy@luckymam.com.dz</a></p>
+</footer></div></article>
+<article class="doc" lang="en" dir="ltr" hidden>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#en-s1">From the app</a></li><li><a href="#en-s2">Without the app</a></li><li><a href="#en-s3">Data that is deleted</a></li><li><a href="#en-s4">Data kept temporarily</a></li></ol></nav>
+<div class="body">
+<header class="doc-head"><h1>Account & Data Deletion Request</h1><p class="lede">We fully respect your privacy. You can delete your account directly within the app or submit the form below without needing the app installed.</p></header>
+<section aria-labelledby="en-s1"><h2 id="en-s1">From the app</h2><ol class="steps"><li>Open the <strong>LuckyMam</strong> app and sign in.</li><li>Navigate to the <strong>Profile</strong> tab at the bottom.</li><li>Scroll down and tap <strong>"Delete My Account"</strong>.</li><li>Confirm in the dialog: your account and data are purged immediately.</li></ol></section>
+<section aria-labelledby="en-s2"><h2 id="en-s2">Without the app</h2>
+<p>Enter your registered LuckyMam email address to verify identity and permanently delete all associated data.</p>
+<form class="del-form" data-lang="en" novalidate>
+<label>Registered Account Email<input type="email" name="email" required autocomplete="email" placeholder="nom@exemple.com"></label>
+<label>Full Name (Optional)<input type="text" name="name" autocomplete="name"></label>
+<label>Reason for Deletion (Optional)<select name="reason"><option value="no_longer_needed">I no longer need the app</option><option value="privacy_concerns">Privacy concerns</option><option value="new_account">Creating a new account</option><option value="other">Other reason</option></select></label>
+<label class="check"><input type="checkbox" name="confirm" required><span>I confirm that I want to delete my LuckyMam account permanently, and I understand this will irreversibly erase my baby memories and data.</span></label>
+<button type="submit">Prepare the request by email</button>
+<p class="form-status" role="status" hidden data-ok="Your mail app just opened with the request filled in. Send the message to complete it. If nothing opened, email privacy@luckymam.com.dz with your account email."></p>
+</form></section>
+<section aria-labelledby="en-s3"><h2 id="en-s3">Data that is deleted</h2><ul><li>User profile records (name, email, profile photo)</li><li>Child records & pregnancy milestones</li><li>All photo capsules, voice notes, and memory entries</li><li>Vaccine immunization logs and medical notes</li><li>FCM push tokens and notification history</li></ul></section>
+<section aria-labelledby="en-s4"><h2 id="en-s4">Data kept temporarily</h2><p>Tax and accounting records for physical photo album print orders are retained solely to comply with Algerian commercial laws and are never used for other purposes.</p></section>
+<footer class="doc-foot">
+<ul class="links" aria-label="Legal documents">
+<li><a href="/terms.html">Terms of sale and use</a></li>
+<li><a href="/refund.html">Returns and refunds</a></li>
+<li><a href="/privacy.html">Privacy</a></li>
+</ul>
+<p class="rights">© 2026 Luckymam · EURL luckymam, Algeria · <a href="mailto:privacy@luckymam.com.dz">privacy@luckymam.com.dz</a></p>
+</footer></div></article>
+</main>
+<script>
+(function () {
+  var titles = {"fr":"Supprimer mon compte | Luckymam","ar":"حذف حسابي | لاكي مام","en":"Delete my account | Luckymam"};
+  var skip = {"fr":"Aller au contenu","ar":"تخطي إلى المحتوى","en":"Skip to content"};
+  var langs = ['fr', 'ar', 'en'];
+  function set(l) {
+    if (langs.indexOf(l) < 0) l = 'fr';
+    document.documentElement.lang = l;
+    document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+    document.title = titles[l];
+    document.getElementById('skip').textContent = skip[l];
+    document.querySelectorAll('article.doc').forEach(function (a) { a.hidden = a.lang !== l; });
+    document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === l)); });
+    try { localStorage.setItem('lm.lang', l); } catch (e) {}
+  }
+  document.querySelectorAll('[data-lang]').forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.lang); }); });
+  var saved = null;
+  try { saved = localStorage.getItem('lm.lang'); } catch (e) {}
+  var nav = (navigator.language || '').slice(0, 2);
+  var fromUrl = new URLSearchParams(location.search).get('lang');
+  set(fromUrl || saved || (langs.indexOf(nav) >= 0 ? nav : 'fr'));
+})();
+</script>
+<script>
+(function () {
+  var L = {"fr":{"subject":"Demande de suppression de compte Luckymam","lbl":["E-mail du compte","Nom","Motif","Date"],"err":"Saisissez un e-mail valide et cochez la confirmation."},"ar":{"subject":"طلب حذف حساب لاكي مام","lbl":["بريد الحساب","الاسم","السبب","التاريخ"],"err":"أدخلي بريدًا صحيحًا وفعّلي خانة التأكيد."},"en":{"subject":"Luckymam account deletion request","lbl":["Account email","Name","Reason","Date"],"err":"Enter a valid email and tick the confirmation."}};
+  document.querySelectorAll('form.del-form').forEach(function (form) {
+    var lang = form.dataset.lang, c = L[lang];
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = form.elements.email.value.trim();
+      var status = form.querySelector('.form-status');
+      if (!form.elements.email.checkValidity() || !email || !form.elements.confirm.checked) {
+        status.hidden = false; status.textContent = c.err; return;
+      }
+      var reason = form.elements.reason.options[form.elements.reason.selectedIndex].text;
+      var body = [c.lbl[0] + ': ' + email, c.lbl[1] + ': ' + (form.elements.name.value.trim() || '-'), c.lbl[2] + ': ' + reason, c.lbl[3] + ': ' + new Date().toISOString().slice(0, 10)].join('\n');
+      status.hidden = false; status.textContent = status.dataset.ok;
+      location.href = 'mailto:privacy@luckymam.com.dz?subject=' + encodeURIComponent(c.subject) + '&body=' + encodeURIComponent(body);
+    });
+  });
+})();
+</script>
+</body>
+</html>

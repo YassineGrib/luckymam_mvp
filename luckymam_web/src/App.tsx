@@ -974,13 +974,16 @@ function App() {
             <h5 className="font-display font-bold text-sm text-sunshine-gold uppercase">Légal</h5>
             <ul className="space-y-2 text-xs font-semibold text-white/70">
               <li>
-                <a href="#" className="hover:text-white">Conformité Loi 18-07</a>
+                <a href="/privacy.html" className="hover:text-white">Conformité Loi 18-07</a>
               </li>
               <li>
-                <a href="#" className="hover:text-white">Politique de Confidentialité</a>
+                <a href="/privacy.html" className="hover:text-white">Politique de Confidentialité</a>
               </li>
               <li>
-                <a href="#" className="hover:text-white">Conditions d'Utilisation</a>
+                <a href="/terms.html" className="hover:text-white">Conditions Générales de Vente et d'Utilisation</a>
+              </li>
+              <li>
+                <a href="/refund.html" className="hover:text-white">Retours et Remboursements</a>
               </li>
             </ul>
           </div>
