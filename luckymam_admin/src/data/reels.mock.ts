@@ -1,4 +1,5 @@
-export type ReelTopic =
+/** Categories shipped with the app. Admins can add more (see reelCategories.ts). */
+export type BuiltInTopic =
   | "vaccins"
   | "grossessehta"
   | "grossessediabete"
@@ -6,7 +7,10 @@ export type ReelTopic =
   | "soinsQuotidiens"
   | "nutrition";
 
-export const TOPIC_META: Record<ReelTopic, { label: string; emoji: string }> = {
+/** A category id: a built-in topic or the id of a `reel_categories` document. */
+export type ReelTopic = string;
+
+export const TOPIC_META: Record<BuiltInTopic, { label: string; emoji: string }> = {
   vaccins: { label: "اللقاحات والتحصينات", emoji: "🔬" },
   grossessehta: { label: "الحمل وضغط الدم", emoji: "🫀" },
   grossessediabete: { label: "الحمل والسكري", emoji: "🩸" },
@@ -30,6 +34,8 @@ export type Reel = {
   status?: string; // Always "published"
   featured?: boolean;
   assetPath?: string;
+  coverImageUrl?: string;
+  images?: string[];
   vaccineTags?: string[];
 };
 

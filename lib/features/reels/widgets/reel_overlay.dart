@@ -8,6 +8,7 @@ import '../../../core/extensions/l10n_extension.dart';
 import '../../../core/theme/app_colors.dart';
 import '../models/reel_item.dart';
 import '../providers/reels_provider.dart';
+import 'reel_gallery_viewer.dart';
 
 /// TikTok-style overlay on top of the video with title, description, and action buttons.
 class ReelOverlay extends ConsumerStatefulWidget {
@@ -117,6 +118,15 @@ class _ReelOverlayState extends ConsumerState<ReelOverlay> {
                 onTap: () =>
                     ref.read(reelsProvider.notifier).toggleFavorite(reel.id),
               ),
+              if (reel.images.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                _ActionButton(
+                  icon: Icons.photo_library_rounded,
+                  label: '${reel.images.length}',
+                  color: Colors.white,
+                  onTap: () => showReelGallery(context, reel.images),
+                ),
+              ],
               const SizedBox(height: 24),
               _ActionButton(
                 icon: Icons.download_rounded,

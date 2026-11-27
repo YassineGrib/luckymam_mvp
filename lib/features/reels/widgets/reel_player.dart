@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../core/extensions/l10n_extension.dart';
 import '../reel_messages.dart';
@@ -14,10 +15,14 @@ class ReelPlayer extends StatefulWidget {
     super.key,
     required this.assetPath,
     required this.isActive,
+    this.coverUrl = '',
   });
 
   final String assetPath;
   final bool isActive;
+
+  /// Optional cover image shown while the video is loading.
+  final String coverUrl;
 
   @override
   State<ReelPlayer> createState() => _ReelPlayerState();
@@ -241,14 +246,24 @@ class _ReelPlayerState extends State<ReelPlayer>
       );
     }
     if (!_initialized) {
-      return Container(
-        color: Colors.black,
-        child: const Center(
-          child: CircularProgressIndicator(
-            color: AppColors.magentaPink,
-            strokeWidth: 2.5,
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          const ColoredBox(color: Colors.black),
+          if (widget.coverUrl.isNotEmpty)
+            CachedNetworkImage(
+              imageUrl: widget.coverUrl,
+              fit: BoxFit.cover,
+              fadeInDuration: const Duration(milliseconds: 150),
+              errorWidget: (_, _, _) => const SizedBox.shrink(),
+            ),
+          const Center(
+            child: CircularProgressIndicator(
+              color: AppColors.magentaPink,
+              strokeWidth: 2.5,
+            ),
           ),
-        ),
+        ],
       );
     }
 

@@ -1,13 +1,9 @@
 import type { DocumentData, QueryDocumentSnapshot } from "firebase/firestore";
-import { type Reel, type ReelTopic, TOPIC_META } from "@/data/reels.mock";
+import type { Reel, ReelTopic } from "@/data/reels.mock";
 
-const VALID_TOPICS = Object.keys(TOPIC_META) as ReelTopic[];
-
+/** Any non-empty id is kept (custom categories); missing values default to vaccins. */
 export function normalizeReelTopic(value: unknown): ReelTopic {
-  if (typeof value === "string" && VALID_TOPICS.includes(value as ReelTopic)) {
-    return value as ReelTopic;
-  }
-  return "vaccins";
+  return typeof value === "string" && value.trim() ? value.trim() : "vaccins";
 }
 
 export function resolvePlayableVideoUrl(assetPath?: string): string | null {
@@ -82,6 +78,11 @@ export function mapReelFromFirestore(
     status: data.status ?? "published",
     featured: Boolean(data.featured),
     assetPath: data.assetPath ?? "",
+    coverImageUrl:
+      typeof data.coverImageUrl === "string" ? data.coverImageUrl : "",
+    images: Array.isArray(data.images)
+      ? data.images.filter((u: unknown): u is string => typeof u === "string")
+      : [],
     vaccineTags: Array.isArray(data.vaccineTags)
       ? data.vaccineTags.map(String)
       : [],

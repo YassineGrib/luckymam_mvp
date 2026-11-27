@@ -157,6 +157,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Reel target categories - managed from the admin console, read by the app.
+    match /reel_categories/{categoryId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
     // Notifications (Broadcast Center) - admin read/write only
     match /notifications/{notificationId} {
       allow read, write: if isAdmin();

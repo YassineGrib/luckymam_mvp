@@ -3,101 +3,165 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 
-/// Category for educational reels
-enum ReelCategory {
-  vaccins,
-  grossessehta,
-  grossessediabete,
-  soutienEnfants,
-  soinsQuotidiens,
-  nutrition,
-}
+/// Icon keys shared with the admin console (`reelCategories.ts`).
+const Map<String, IconData> reelCategoryIcons = {
+  'vaccine': Icons.medical_services_rounded,
+  'heart': Icons.favorite_rounded,
+  'drop': Icons.bloodtype_rounded,
+  'family': Icons.family_restroom_rounded,
+  'baby': Icons.child_care_rounded,
+  'food': Icons.restaurant_rounded,
+  'sleep': Icons.bedtime_rounded,
+  'puzzle': Icons.extension_rounded,
+  'book': Icons.menu_book_rounded,
+  'shield': Icons.shield_rounded,
+  'sparkles': Icons.auto_awesome_rounded,
+  'stethoscope': Icons.vaccines_rounded,
+};
 
-extension ReelCategoryExtension on ReelCategory {
-  String get labelFr {
-    switch (this) {
-      case ReelCategory.vaccins:
-        return 'Vaccins';
-      case ReelCategory.grossessehta:
-        return 'Grossesse & HTA';
-      case ReelCategory.grossessediabete:
-        return 'Grossesse & Diabète';
-      case ReelCategory.soutienEnfants:
-        return 'Soutenir ses enfants';
-      case ReelCategory.soinsQuotidiens:
-        return 'Soins quotidiens';
-      case ReelCategory.nutrition:
-        return 'Nutrition';
+/// Category for educational reels.
+///
+/// The six built-in categories ship with the app. Admins can add more in the
+/// console; those live in the Firestore `reel_categories` collection and are
+/// merged in by `reelCategoriesProvider`. Equality is by [id].
+class ReelCategory {
+  const ReelCategory({
+    required this.id,
+    required this.labelFr,
+    this.labelAr = '',
+    this.labelEn = '',
+    this.iconKey = 'sparkles',
+    this.order = 0,
+    this.builtIn = false,
+  });
+
+  final String id;
+  final String labelFr;
+  final String labelAr;
+  final String labelEn;
+  final String iconKey;
+  final int order;
+  final bool builtIn;
+
+  static const vaccins = ReelCategory(
+    id: 'vaccins',
+    labelFr: 'Vaccins',
+    iconKey: 'vaccine',
+    builtIn: true,
+  );
+  static const grossessehta = ReelCategory(
+    id: 'grossessehta',
+    labelFr: 'Grossesse & HTA',
+    iconKey: 'heart',
+    builtIn: true,
+  );
+  static const grossessediabete = ReelCategory(
+    id: 'grossessediabete',
+    labelFr: 'Grossesse & Diabète',
+    iconKey: 'drop',
+    builtIn: true,
+  );
+  static const soutienEnfants = ReelCategory(
+    id: 'soutienEnfants',
+    labelFr: 'Soutenir ses enfants',
+    iconKey: 'family',
+    builtIn: true,
+  );
+  static const soinsQuotidiens = ReelCategory(
+    id: 'soinsQuotidiens',
+    labelFr: 'Soins quotidiens',
+    iconKey: 'baby',
+    builtIn: true,
+  );
+  static const nutrition = ReelCategory(
+    id: 'nutrition',
+    labelFr: 'Nutrition',
+    iconKey: 'food',
+    builtIn: true,
+  );
+
+  static const List<ReelCategory> builtIns = [
+    vaccins,
+    grossessehta,
+    grossessediabete,
+    soutienEnfants,
+    soinsQuotidiens,
+    nutrition,
+  ];
+
+  /// Resolves a Firestore category id. Unknown ids yield a placeholder so a
+  /// reel keeps its category even before the custom list has loaded.
+  static ReelCategory byId(Object? id) {
+    if (id is! String || id.isEmpty) return vaccins;
+    for (final c in builtIns) {
+      if (c.id == id) return c;
     }
+    return ReelCategory(id: id, labelFr: id);
   }
 
-  String get shortLabel {
-    switch (this) {
-      case ReelCategory.vaccins:
-        return 'Vaccins';
-      case ReelCategory.grossessehta:
-        return 'Grossesse & HTA';
-      case ReelCategory.grossessediabete:
-        return 'Grossesse & Diabète';
-      case ReelCategory.soutienEnfants:
-        return 'Soutien';
-      case ReelCategory.soinsQuotidiens:
-        return 'Soins';
-      case ReelCategory.nutrition:
-        return 'Nutrition';
+  factory ReelCategory.fromMap(String id, Map<String, dynamic> data) {
+    String text(String key) {
+      final v = data[key];
+      return v is String ? v.trim() : '';
     }
+
+    final order = data['order'];
+    final fr = text('labelFr');
+    return ReelCategory(
+      id: id,
+      labelFr: fr.isNotEmpty
+          ? fr
+          : (text('labelAr').isNotEmpty ? text('labelAr') : id),
+      labelAr: text('labelAr'),
+      labelEn: text('labelEn'),
+      iconKey: reelCategoryIcons.containsKey(data['icon'])
+          ? data['icon'] as String
+          : 'sparkles',
+      order: order is num ? order.toInt() : 0,
+    );
   }
 
-  IconData get icon {
-    switch (this) {
-      case ReelCategory.vaccins:
-        return Icons.medical_services_rounded;
-      case ReelCategory.grossessehta:
-        return Icons.favorite_rounded;
-      case ReelCategory.grossessediabete:
-        return Icons.bloodtype_rounded;
-      case ReelCategory.soutienEnfants:
-        return Icons.family_restroom_rounded;
-      case ReelCategory.soinsQuotidiens:
-        return Icons.child_care_rounded;
-      case ReelCategory.nutrition:
-        return Icons.restaurant_rounded;
-    }
-  }
+  IconData get icon => reelCategoryIcons[iconKey] ?? Icons.auto_awesome_rounded;
 
-  String get emoji {
-    switch (this) {
-      case ReelCategory.vaccins:
-        return '🔬';
-      case ReelCategory.grossessehta:
-        return '🫀';
-      case ReelCategory.grossessediabete:
-        return '🩸';
-      case ReelCategory.soutienEnfants:
-        return '👨‍👩‍👧';
-      case ReelCategory.soinsQuotidiens:
-        return '👶';
-      case ReelCategory.nutrition:
-        return '🥗';
+  /// Label in [language] (`ar` / `en` / `fr`), falling back to any filled one.
+  String labelFor(String language) {
+    final preferred = switch (language) {
+      'ar' => labelAr,
+      'en' => labelEn,
+      _ => labelFr,
+    };
+    if (preferred.isNotEmpty) return preferred;
+    for (final v in [labelFr, labelEn, labelAr]) {
+      if (v.isNotEmpty) return v;
     }
+    return id;
   }
 
   String shortLabelL10n(AppLocalizations l10n) {
-    switch (this) {
-      case ReelCategory.vaccins:
-        return l10n.reelCategoryVaccins;
-      case ReelCategory.grossessehta:
-        return l10n.reelCategoryGrossesseHta;
-      case ReelCategory.grossessediabete:
-        return l10n.reelCategoryGrossesseDiabete;
-      case ReelCategory.soutienEnfants:
-        return l10n.reelCategorySoutien;
-      case ReelCategory.soinsQuotidiens:
-        return l10n.reelCategorySoins;
-      case ReelCategory.nutrition:
-        return l10n.reelCategoryNutrition;
+    if (builtIn) {
+      switch (id) {
+        case 'vaccins':
+          return l10n.reelCategoryVaccins;
+        case 'grossessehta':
+          return l10n.reelCategoryGrossesseHta;
+        case 'grossessediabete':
+          return l10n.reelCategoryGrossesseDiabete;
+        case 'soutienEnfants':
+          return l10n.reelCategorySoutien;
+        case 'soinsQuotidiens':
+          return l10n.reelCategorySoins;
+        case 'nutrition':
+          return l10n.reelCategoryNutrition;
+      }
     }
+    return labelFor(l10n.localeName);
   }
+
+  @override
+  bool operator ==(Object other) => other is ReelCategory && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
 }
 
 /// Data model representing a single educational reel video.
@@ -112,6 +176,12 @@ class ReelItem {
   final bool isFavorite;
   final int likeCount;
   final ReelCategory category;
+
+  /// Optional cover image shown while the video loads.
+  final String coverImageUrl;
+
+  /// Optional gallery images added by the admin.
+  final List<String> images;
 
   /// Vaccine codes this reel is relevant to (e.g. 'BCG', 'ROR'), used to
   /// filter reels opened from a specific vaccine's fiche. Empty for reels
@@ -129,6 +199,8 @@ class ReelItem {
     this.author = 'Luckymam',
     this.isFavorite = false,
     this.likeCount = 0,
+    this.coverImageUrl = '',
+    this.images = const [],
     this.vaccineTags = const [],
   });
 
@@ -185,10 +257,14 @@ class ReelItem {
         data['author'],
         text(creator is Map ? creator['name'] : null, 'Luckymam'),
       ),
-      category: ReelCategory.values.firstWhere(
-        (c) => c.name == (data['category'] ?? data['topic']),
-        orElse: () => ReelCategory.vaccins,
-      ),
+      category: ReelCategory.byId(data['category'] ?? data['topic']),
+      coverImageUrl: text(data['coverImageUrl']).trim(),
+      images: data['images'] is List
+          ? (data['images'] as List)
+                .whereType<String>()
+                .where((u) => u.trim().isNotEmpty)
+                .toList()
+          : const [],
       likeCount: likes is num ? likes.toInt() : int.tryParse('$likes') ?? 0,
       vaccineTags: data['vaccineTags'] is List
           ? (data['vaccineTags'] as List).whereType<String>().toList()
@@ -205,6 +281,8 @@ class ReelItem {
     bool? isFavorite,
     int? likeCount,
     ReelCategory? category,
+    String? coverImageUrl,
+    List<String>? images,
     List<String>? vaccineTags,
   }) {
     return ReelItem(
@@ -218,6 +296,8 @@ class ReelItem {
       isFavorite: isFavorite ?? this.isFavorite,
       likeCount: likeCount ?? this.likeCount,
       category: category ?? this.category,
+      coverImageUrl: coverImageUrl ?? this.coverImageUrl,
+      images: images ?? this.images,
       vaccineTags: vaccineTags ?? this.vaccineTags,
     );
   }

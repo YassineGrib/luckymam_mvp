@@ -78,6 +78,27 @@ final reelsProvider = StateNotifierProvider<ReelsNotifier, List<ReelItem>>(
   (ref) => ReelsNotifier(),
 );
 
+/// Built-in categories followed by the custom ones managed in the admin
+/// console (`reel_categories`). Falls back to the built-ins if Firestore is
+/// unreachable.
+final reelCategoriesProvider = StreamProvider<List<ReelCategory>>((ref) async* {
+  yield ReelCategory.builtIns;
+  try {
+    await for (final snap
+        in FirebaseFirestore.instance.collection('reel_categories').snapshots()) {
+      final custom =
+          snap.docs
+              .where((d) => !ReelCategory.builtIns.any((b) => b.id == d.id))
+              .map((d) => ReelCategory.fromMap(d.id, d.data()))
+              .toList()
+            ..sort((a, b) => a.order.compareTo(b.order));
+      yield [...ReelCategory.builtIns, ...custom];
+    }
+  } catch (_) {
+    safeDebugPrint('Unable to load reel categories.');
+  }
+});
+
 /// Tracks which reel is currently visible.
 final currentReelIndexProvider = StateProvider<int>((ref) => 0);
 

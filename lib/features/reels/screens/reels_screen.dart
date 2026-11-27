@@ -164,6 +164,7 @@ class _ReelsScreenState extends ConsumerState<ReelsScreen> {
                             ReelPlayer(
                               key: ValueKey(reel.id),
                               assetPath: reel.assetPath,
+                              coverUrl: reel.coverImageUrl,
                               isActive: currentIndex == index,
                             ),
                             ReelOverlay(reel: reel),
@@ -339,15 +340,26 @@ class _ReelsScreenState extends ConsumerState<ReelsScreen> {
 // ─────────────────────────────────────────────────────────────────────────────
 // Category filter bar — horizontal chips at the top
 // ─────────────────────────────────────────────────────────────────────────────
-class _CategoryFilterBar extends StatelessWidget {
+class _CategoryFilterBar extends ConsumerWidget {
   const _CategoryFilterBar({required this.selected, required this.onSelected});
 
   final ReelCategory? selected;
   final void Function(ReelCategory?) onSelected;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final all =
+        ref.watch(reelCategoriesProvider).valueOrNull ?? ReelCategory.builtIns;
+    // Custom categories only appear once they hold at least one playable reel.
+    final usedIds = ref
+        .watch(reelsProvider)
+        .where((r) => r.assetPath.isNotEmpty)
+        .map((r) => r.category.id)
+        .toSet();
+    final categories = all
+        .where((c) => c.builtIn || usedIds.contains(c.id) || c == selected)
+        .toList();
     return SizedBox(
       height: 40,
       child: ListView(
@@ -360,7 +372,7 @@ class _CategoryFilterBar extends StatelessWidget {
             isSelected: selected == null,
             onTap: () => onSelected(null),
           ),
-          ...ReelCategory.values.map(
+          ...categories.map(
             (cat) => _CategoryChip(
               label: cat.shortLabelL10n(l10n),
               icon: cat.icon,

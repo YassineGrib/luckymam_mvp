@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import {
   Search,
   Plus,
@@ -20,29 +20,30 @@ import {
   Upload,
   AlertTriangle,
   Film,
-  Syringe,
-  HeartPulse,
-  Droplet,
-  Users as UsersIcon,
-  Baby,
-  Apple
+  ImagePlus,
+  Link2,
+  Tags,
 } from "lucide-react";
 
 import { AppShell } from "@/components/admin/AppShell";
+import { ReelCategoriesDialog } from "@/components/admin/ReelCategoriesDialog";
 import { useI18n } from "@/i18n";
+import {
+  ReelCategoriesContext,
+  categoryIcon,
+  categoryLabel,
+  useReelCategories,
+  useReelCategoriesData,
+} from "@/lib/reelCategories";
 import "@/i18n/pages/reels-catalog";
+import "@/i18n/pages/reels-catalog-form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { cn } from "@/lib/utils";
-import {
-  TOPIC_META,
-  formatCount,
-  type Reel,
-  type ReelTopic,
-} from "@/data/reels.mock";
+import { cn, errorMessage } from "@/lib/utils";
+import { formatCount, type Reel, type ReelTopic } from "@/data/reels.mock";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -102,28 +103,20 @@ export const Route = createFileRoute("/reels-catalog")({
 
 type TopicFilter = "all" | ReelTopic;
 
-// Library icons mapping for categories
-export const CATEGORY_ICONS: Record<ReelTopic, React.ElementType> = {
-  vaccins: Syringe,
-  grossessehta: HeartPulse,
-  grossessediabete: Droplet,
-  soutienEnfants: UsersIcon,
-  soinsQuotidiens: Baby,
-  nutrition: Apple,
-};
-
-// Unified premium gradients mapping for categories
-export const CATEGORY_GRADIENTS: Record<ReelTopic, string> = {
+// Gradients for the built-in categories; custom categories use the brand one.
+const DEFAULT_GRADIENT = "from-cherry-500 to-cherry-600";
+const CATEGORY_GRADIENTS: Record<string, string> = {
   vaccins: "from-blue-500 to-indigo-600",
   grossessehta: "from-rose-500 to-red-600",
   grossessediabete: "from-emerald-500 to-teal-600",
   soutienEnfants: "from-amber-500 to-orange-600",
-  soinsQuotidiens: "from-violet-500 to-purple-600",
+  soinsQuotidiens: "from-pink-500 to-pink-700",
   nutrition: "from-green-500 to-emerald-600",
 };
+const gradientFor = (id: ReelTopic) => CATEGORY_GRADIENTS[id] ?? DEFAULT_GRADIENT;
 
 // Cover Emojis mapping for database compatibility
-const CATEGORY_EMOJIS: Record<ReelTopic, string> = {
+const CATEGORY_EMOJIS: Record<string, string> = {
   vaccins: "🔬",
   grossessehta: "🫀",
   grossessediabete: "🩸",
@@ -131,9 +124,24 @@ const CATEGORY_EMOJIS: Record<ReelTopic, string> = {
   soinsQuotidiens: "👶",
   nutrition: "🥗",
 };
+const emojiFor = (id: ReelTopic) => CATEGORY_EMOJIS[id] ?? "🎬";
+
+const MAX_IMAGE_MB = 5;
+const MAX_GALLERY_IMAGES = 8;
 
 function ReelsPage() {
-  const { tr } = useI18n();
+  const categoriesData = useReelCategoriesData();
+  return (
+    <ReelCategoriesContext.Provider value={categoriesData}>
+      <ReelsPageContent />
+    </ReelCategoriesContext.Provider>
+  );
+}
+
+function ReelsPageContent() {
+  const { tr, lang, dir } = useI18n();
+  const { categories, byId } = useReelCategories();
+  const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
 
   // Firestore state
   const [items, setItems] = useState<Reel[]>([]);
@@ -164,12 +172,14 @@ function ReelsPage() {
   const [category, setCategory] = useState<ReelTopic>("vaccins");
   const [vaccineTagsStr, setVaccineTagsStr] = useState("");
   const [featured, setFeatured] = useState(false);
-  
-  // Metrics fields
-  const [views, setViews] = useState(0);
-  const [likes, setLikes] = useState(0);
-  const [comments, setComments] = useState(0);
-  const [saves, setSaves] = useState(0);
+
+  // Images
+  const [coverImageUrl, setCoverImageUrl] = useState("");
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [imageUploads, setImageUploads] = useState(0);
+  const [imageError, setImageError] = useState<string | null>(null);
+  // Images uploaded in the current form session (safe to delete if removed).
+  const sessionImages = useRef<Set<string>>(new Set());
 
   // Upload state
   const [uploading, setUploading] = useState(false);
@@ -228,6 +238,9 @@ function ReelsPage() {
     setUploadError(null);
     setUploadProgress(0);
     setUploading(false);
+    setImageError(null);
+    setImageUploads(0);
+    sessionImages.current = new Set();
 
     if (reel) {
       setEditingReel(reel);
@@ -239,10 +252,8 @@ function ReelsPage() {
       setCategory(reel.topic);
       setVaccineTagsStr((reel.vaccineTags || []).join(", "));
       setFeatured(reel.featured || false);
-      setViews(reel.views);
-      setLikes(reel.likes);
-      setComments(reel.comments);
-      setSaves(reel.saves);
+      setCoverImageUrl(reel.coverImageUrl || "");
+      setGalleryImages(reel.images || []);
     } else {
       setEditingReel(null);
       setTitle("");
@@ -253,17 +264,98 @@ function ReelsPage() {
       setCategory("vaccins");
       setVaccineTagsStr("");
       setFeatured(false);
-      setViews(0);
-      setLikes(0);
-      setComments(0);
-      setSaves(0);
+      setCoverImageUrl("");
+      setGalleryImages([]);
     }
     setIsFormOpen(true);
   };
 
+  // Upload one image to Storage; resolves to its download URL.
+  async function uploadImageFile(file: File): Promise<string> {
+    if (!file.type.startsWith("image/")) {
+      throw new Error(`«${file.name}» ليس ملف صورة.`);
+    }
+    if (file.size > MAX_IMAGE_MB * 1024 * 1024) {
+      throw new Error(`«${file.name}» يتجاوز ${MAX_IMAGE_MB} ميغابايت.`);
+    }
+    const fileName = `img_${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${file.name.replace(/\s+/g, "_")}`;
+    const storageRef = ref(storage, `reels/${fileName}`);
+    await uploadBytesResumable(storageRef, file);
+    const url = await getDownloadURL(storageRef);
+    sessionImages.current.add(url);
+    return url;
+  }
+
+  function discardImage(url: string) {
+    if (!sessionImages.current.has(url)) return;
+    sessionImages.current.delete(url);
+    const path = storagePathFromDownloadUrl(url);
+    if (path) deleteObject(ref(storage, path)).catch(() => {});
+  }
+
+  async function handleCoverChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setImageError(null);
+    setImageUploads((n) => n + 1);
+    try {
+      const url = await uploadImageFile(file);
+      if (coverImageUrl) discardImage(coverImageUrl);
+      setCoverImageUrl(url);
+    } catch (err) {
+      setImageError(errorMessage(err));
+    } finally {
+      setImageUploads((n) => n - 1);
+    }
+  }
+
+  async function handleGalleryChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (files.length === 0) return;
+    setImageError(null);
+    const room = MAX_GALLERY_IMAGES - galleryImages.length;
+    const batch = files.slice(0, Math.max(room, 0));
+    if (files.length > batch.length) {
+      setImageError(`الحد الأقصى ${MAX_GALLERY_IMAGES} صور في المعرض.`);
+    }
+    setImageUploads((n) => n + batch.length);
+    for (const file of batch) {
+      try {
+        const url = await uploadImageFile(file);
+        setGalleryImages((prev) => [...prev, url]);
+      } catch (err) {
+        setImageError(errorMessage(err));
+      } finally {
+        setImageUploads((n) => n - 1);
+      }
+    }
+  }
+
+  // Closing without saving: drop images uploaded during this session.
+  function handleFormOpenChange(open: boolean) {
+    if (!open) {
+      sessionImages.current.forEach((url) => discardImage(url));
+      sessionImages.current = new Set();
+    }
+    setIsFormOpen(open);
+  }
+
+  function removeCover() {
+    discardImage(coverImageUrl);
+    setCoverImageUrl("");
+  }
+
+  function removeGalleryImage(url: string) {
+    discardImage(url);
+    setGalleryImages((prev) => prev.filter((u) => u !== url));
+  }
+
   // Video Upload validation and Storage uploading
   async function handleVideoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
     setUploadError(null);
@@ -280,6 +372,12 @@ function ReelsPage() {
     const video = document.createElement("video");
     video.preload = "metadata";
     video.src = URL.createObjectURL(file);
+
+    video.onerror = () => {
+      URL.revokeObjectURL(video.src);
+      setUploadError("تعذّر قراءة ملف الفيديو. تأكد من أنه بصيغة MP4 صالحة.");
+      setUploading(false);
+    };
 
     video.onloadedmetadata = () => {
       URL.revokeObjectURL(video.src);
@@ -317,8 +415,8 @@ function ReelsPage() {
             setAssetPath(downloadUrl);
             setUploading(false);
             setUploadProgress(100);
-          } catch (err: any) {
-            setUploadError(`خطأ في الحصول على رابط التحميل: ${err.message}`);
+          } catch (err) {
+            setUploadError(`خطأ في الحصول على رابط التحميل: ${errorMessage(err)}`);
             setUploading(false);
           }
         }
@@ -329,6 +427,7 @@ function ReelsPage() {
   // Save changes to Firestore
   async function handleSaveReel(e: React.FormEvent) {
     e.preventDefault();
+    if (uploading || imageUploads > 0) return;
     if (!assetPath) {
       setUploadError("يرجى تحميل فيديو أو إدخال رابط فيديو صالح.");
       return;
@@ -353,35 +452,44 @@ function ReelsPage() {
       duration,
       topic: category,
       category,
-      vaccineTags: vaccineTagsStr
-        .split(",")
-        .map((t) => t.trim().toUpperCase())
-        .filter((t) => t.length > 0),
+      vaccineTags:
+        category === "vaccins"
+          ? vaccineTagsStr
+              .split(",")
+              .map((t) => t.trim().toUpperCase())
+              .filter((t) => t.length > 0)
+          : [],
       status: "published",
       featured,
-      views: Number(views),
-      likes: Number(likes),
-      likeCount: Number(likes),
-      comments: Number(comments),
-      saves: Number(saves),
+      coverImageUrl,
+      images: galleryImages,
       publishedAt: editingReel ? editingReel.publishedAt : new Date().toISOString().split("T")[0],
-      cover: CATEGORY_EMOJIS[category] || "🔬",
-      gradient: CATEGORY_GRADIENTS[category] || "from-blue-500 to-indigo-600",
+      cover: emojiFor(category),
+      gradient: gradientFor(category),
     };
 
     try {
       if (editingReel) {
+        // Engagement counters are produced by the app; never overwrite them here.
         const docRef = doc(db, "reels", editingReel.id);
         await updateDoc(docRef, data);
       } else {
         const collRef = collection(db, "reels");
-        await addDoc(collRef, data);
+        await addDoc(collRef, {
+          ...data,
+          views: 0,
+          likes: 0,
+          likeCount: 0,
+          comments: 0,
+          saves: 0,
+        });
       }
+      sessionImages.current = new Set(); // saved: keep them
       setIsFormOpen(false);
       setEditingReel(null);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error saving doc:", err);
-      alert(`خطأ أثناء حفظ الفيديو: ${err.message}`);
+      alert(`خطأ أثناء حفظ الفيديو: ${errorMessage(err)}`);
     }
   }
 
@@ -393,21 +501,23 @@ function ReelsPage() {
       const docRef = doc(db, "reels", reel.id);
       await deleteDoc(docRef);
 
-      // If uploaded inside Firebase Storage, delete it
-      if (reel.assetPath) {
-        const storagePath = storagePathFromDownloadUrl(reel.assetPath);
-        if (storagePath) {
+      // Delete the video and every image of this reel from Firebase Storage
+      // (external URLs are skipped: storagePathFromDownloadUrl returns null).
+      const files = [reel.assetPath, reel.coverImageUrl, ...(reel.images ?? [])];
+      await Promise.all(
+        files.map(async (url) => {
+          const storagePath = url ? storagePathFromDownloadUrl(url) : null;
+          if (!storagePath) return;
           try {
-            const fileRef = ref(storage, storagePath);
-            await deleteObject(fileRef);
+            await deleteObject(ref(storage, storagePath));
           } catch (storageErr) {
             console.warn("Storage deletion failed or file did not exist.", storageErr);
           }
-        }
-      }
-    } catch (err: any) {
+        }),
+      );
+    } catch (err) {
       console.error("Firestore deletion error:", err);
-      alert(`خطأ أثناء الحذف: ${err.message}`);
+      alert(`خطأ أثناء الحذف: ${errorMessage(err)}`);
     }
   }
 
@@ -422,9 +532,9 @@ function ReelsPage() {
       });
       setUploadConfig({ maxSizeMb, maxDurationSec });
       setIsSettingsOpen(false);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error saving upload constraints settings:", err);
-      alert(`خطأ في الإعدادات: ${err.message}`);
+      alert(`خطأ في الإعدادات: ${errorMessage(err)}`);
     } finally {
       setSavingSettings(false);
     }
@@ -443,22 +553,13 @@ function ReelsPage() {
 
   // Compute counts per category
   const categoryCounts = useMemo(() => {
-    const base: Record<TopicFilter, number> = {
-      all: items.length,
-      vaccins: 0,
-      grossessehta: 0,
-      grossessediabete: 0,
-      soutienEnfants: 0,
-      soinsQuotidiens: 0,
-      nutrition: 0,
-    };
+    const base: Record<string, number> = { all: items.length };
+    for (const c of categories) base[c.id] = 0;
     for (const r of items) {
-      if (base[r.topic] !== undefined) {
-        base[r.topic]++;
-      }
+      base[r.topic] = (base[r.topic] ?? 0) + 1;
     }
     return base;
-  }, [items]);
+  }, [items, categories]);
 
   // Trending
   const trending = useMemo(
@@ -501,6 +602,14 @@ function ReelsPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setIsCategoriesOpen(true)}
+              className="rounded-full border-cherry-200 text-cherry-600 hover:bg-cherry-50 hover:text-cherry-600 font-semibold"
+            >
+              <Tags className="size-4 me-1.5" />
+              {tr("إدارة الفئات")}
+            </Button>
             <Button
               variant="outline"
               onClick={() => setIsSettingsOpen(true)}
@@ -576,19 +685,16 @@ function ReelsPage() {
                 icon={Sparkles}
                 count={categoryCounts.all}
               />
-              {(Object.keys(TOPIC_META) as ReelTopic[]).map((k) => {
-                const Icon = CATEGORY_ICONS[k] || Video;
-                return (
-                  <TopicChip
-                    key={k}
-                    active={topic === k}
-                    onClick={() => setTopic(k)}
-                    label={tr(TOPIC_META[k].label)}
-                    icon={Icon}
-                    count={categoryCounts[k]}
-                  />
-                );
-              })}
+              {categories.map((c) => (
+                <TopicChip
+                  key={c.id}
+                  active={topic === c.id}
+                  onClick={() => setTopic(c.id)}
+                  label={categoryLabel(c, lang, tr)}
+                  icon={categoryIcon(c)}
+                  count={categoryCounts[c.id] ?? 0}
+                />
+              ))}
             </section>
 
             {/* Toolbar */}
@@ -633,6 +739,13 @@ function ReelsPage() {
           </>
         )}
       </div>
+
+      <ReelCategoriesDialog
+        open={isCategoriesOpen}
+        onOpenChange={setIsCategoriesOpen}
+        categories={categories}
+        usage={categoryCounts}
+      />
 
       {/* Constraints Settings Dialog */}
       <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
@@ -694,271 +807,301 @@ function ReelsPage() {
       </Dialog>
 
       {/* Edit/Add Form Dialog */}
-      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="max-w-4xl text-right font-sans max-h-[90vh] overflow-y-auto" dir="rtl">
-          <DialogHeader>
-            <DialogTitle className="font-display font-extrabold text-2xl text-ink">
+      <Dialog open={isFormOpen} onOpenChange={handleFormOpenChange}>
+        <DialogContent
+          dir={dir}
+          className={cn(
+            "max-w-5xl w-[calc(100%-2rem)] max-h-[92vh] p-0 gap-0 flex flex-col overflow-hidden font-sans [&>button]:top-5",
+            dir === "rtl" ? "text-right [&>button]:right-auto [&>button]:left-5" : "text-left",
+          )}
+        >
+          <DialogHeader className="px-6 pt-5 pb-4 border-b border-border/60 text-start sm:text-start space-y-1">
+            <DialogTitle className="font-display font-extrabold text-xl text-ink">
               {editingReel ? tr("تعديل فيديو Reel") : tr("نشر فيديو جديد")}
             </DialogTitle>
+            <DialogDescription className="text-xs text-ink-muted">
+              {tr("أضف الفيديو والصور ثم أكمل التفاصيل. الحقول المميزة بـ * إلزامية.")}
+            </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSaveReel} className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
-            {/* Left Column: Form inputs */}
+          <form
+            id="reel-form"
+            onSubmit={handleSaveReel}
+            className="flex-1 min-h-0 overflow-y-auto px-6 py-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] gap-x-8 gap-y-6 items-start"
+          >
+            {/* Details */}
             <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="reel-title" className="text-xs font-semibold text-ink">
-                  {tr("عنوان الفيديو")}
-                </Label>
+              <Field label={tr("عنوان الفيديو")} htmlFor="reel-title" required>
                 <Input
                   id="reel-title"
                   required
                   placeholder={tr("أدخل عنوان الفيديو هنا...")}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="rounded-xl border-border/80 focus-visible:ring-cherry-200"
+                  className={inputCls}
                 />
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <Label htmlFor="reel-desc" className="text-xs font-semibold text-ink">
-                  {tr("وصف الفيديو")}
-                </Label>
+              <Field label={tr("وصف الفيديو")} htmlFor="reel-desc">
                 <Textarea
                   id="reel-desc"
                   placeholder={tr("اكتب وصفاً مختصراً للفيديو...")}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="rounded-xl border-border/80 focus-visible:ring-cherry-200 min-h-[80px]"
+                  className="rounded-xl border-border/80 focus-visible:ring-cherry-200 min-h-[96px] resize-y"
                 />
-              </div>
+              </Field>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  <Label htmlFor="reel-author" className="text-xs font-semibold text-ink">
-                    {tr("اسم المنشئ / الطبيب")}
-                  </Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Field label={tr("اسم المنشئ / الطبيب")} htmlFor="reel-author" required>
                   <Input
                     id="reel-author"
                     required
-                    placeholder="مثال: د. أميرة نور"
+                    placeholder={tr("مثال: د. أميرة نور")}
                     value={author}
                     onChange={(e) => setAuthor(e.target.value)}
-                    className="rounded-xl border-border/80 focus-visible:ring-cherry-200"
+                    className={inputCls}
                   />
-                </div>
+                </Field>
 
-                <div className="space-y-2">
-                  <Label htmlFor="reel-duration" className="text-xs font-semibold text-ink">
-                    {tr("مدة الفيديو (دقيقة:ثانية)")}
-                  </Label>
-                  <Input
-                    id="reel-duration"
-                    required
-                    placeholder="مثال: 0:48"
-                    value={duration}
-                    onChange={(e) => setDuration(e.target.value)}
-                    className="rounded-xl border-border/80 focus-visible:ring-cherry-200"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  <Label htmlFor="reel-category" className="text-xs font-semibold text-ink">
-                    {tr("الفئة المستهدفة")}
-                  </Label>
+                <Field label={tr("الفئة المستهدفة")} htmlFor="reel-category">
                   <Select
+                    dir={dir}
                     value={category}
                     onValueChange={(val: ReelTopic) => setCategory(val)}
                   >
-                    <SelectTrigger className="rounded-xl border-border/80 focus:ring-cherry-200">
+                    <SelectTrigger id="reel-category" className="h-10 rounded-xl border-border/80 focus:ring-cherry-200">
                       <SelectValue placeholder={tr("اختر الفئة")} />
                     </SelectTrigger>
-                    <SelectContent className="text-right">
-                      {(Object.keys(TOPIC_META) as ReelTopic[]).map((k) => {
-                        const IconComponent = CATEGORY_ICONS[k] || Video;
+                    <SelectContent dir={dir}>
+                      {categories.map((c) => {
+                        const IconComponent = categoryIcon(c);
                         return (
-                          <SelectItem key={k} value={k} className="text-right justify-end flex">
-                            <div className="flex items-center gap-2 flex-row-reverse">
-                              <IconComponent className="size-3.5 shrink-0 ml-1.5" />
-                              <span>{tr(TOPIC_META[k].label)}</span>
-                            </div>
+                          <SelectItem key={c.id} value={c.id}>
+                            <span className="inline-flex items-center gap-2">
+                              <IconComponent className="size-3.5 shrink-0" />
+                              {categoryLabel(c, lang, tr)}
+                            </span>
                           </SelectItem>
                         );
                       })}
                     </SelectContent>
                   </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="reel-tags" className="text-xs font-semibold text-ink">
-                    {tr("وسوم اللقاحات ( tags )")}
-                  </Label>
-                  <Input
-                    id="reel-tags"
-                    placeholder="مثال: BCG, HBV, ROR"
-                    value={vaccineTagsStr}
-                    onChange={(e) => setVaccineTagsStr(e.target.value)}
-                    className="rounded-xl border-border/80 focus-visible:ring-cherry-200"
-                  />
-                </div>
+                </Field>
               </div>
 
-              <div className="flex items-center justify-end gap-3 h-full pt-4">
-                <Label htmlFor="reel-featured" className="text-xs font-semibold text-ink cursor-pointer">
-                  {tr("إبراز الفيديو كمميز")}
-                </Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Field label={tr("مدة الفيديو (دقيقة:ثانية)")} htmlFor="reel-duration" required>
+                  <Input
+                    id="reel-duration"
+                    required
+                    inputMode="numeric"
+                    dir="ltr"
+                    placeholder="0:48"
+                    value={duration}
+                    onChange={(e) => setDuration(e.target.value)}
+                    className={cn(inputCls, "text-right")}
+                  />
+                </Field>
+
+                {category === "vaccins" && (
+                  <Field label={tr("وسوم اللقاحات ( tags )")} htmlFor="reel-tags">
+                    <Input
+                      id="reel-tags"
+                      dir="ltr"
+                      placeholder="BCG, HBV, ROR"
+                      value={vaccineTagsStr}
+                      onChange={(e) => setVaccineTagsStr(e.target.value)}
+                      className={cn(inputCls, "text-right")}
+                    />
+                  </Field>
+                )}
+              </div>
+
+              <label
+                htmlFor="reel-featured"
+                className="flex items-center gap-3 rounded-xl border border-border/80 px-4 py-3 cursor-pointer hover:border-cherry-200 hover:bg-cherry-50/40 transition-colors"
+              >
                 <Checkbox
                   id="reel-featured"
                   checked={featured}
                   onCheckedChange={(checked) => setFeatured(Boolean(checked))}
                   className="data-[state=checked]:bg-cherry-600 data-[state=checked]:border-cherry-600 rounded-md"
                 />
-              </div>
-
-              {/* Advanced metrics */}
-              <div className="p-3 bg-cherry-50/40 rounded-2xl border border-cherry-100/50 space-y-3">
-                <div className="text-[11px] font-bold text-cherry-700">{tr("إحصائيات تفاعل يدوية")}</div>
-                <div className="grid grid-cols-4 gap-2">
-                  <div>
-                    <Label className="text-[9px] text-ink-muted block mb-1">المشاهدات</Label>
-                    <Input
-                      type="number"
-                      value={views}
-                      onChange={(e) => setViews(Number(e.target.value))}
-                      className="h-8 text-xs p-1 text-center rounded-lg border-border/80 bg-white"
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-[9px] text-ink-muted block mb-1">الإعجابات</Label>
-                    <Input
-                      type="number"
-                      value={likes}
-                      onChange={(e) => setLikes(Number(e.target.value))}
-                      className="h-8 text-xs p-1 text-center rounded-lg border-border/80 bg-white"
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-[9px] text-ink-muted block mb-1">التعليقات</Label>
-                    <Input
-                      type="number"
-                      value={comments}
-                      onChange={(e) => setComments(Number(e.target.value))}
-                      className="h-8 text-xs p-1 text-center rounded-lg border-border/80 bg-white"
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-[9px] text-ink-muted block mb-1">الحفظ</Label>
-                    <Input
-                      type="number"
-                      value={saves}
-                      onChange={(e) => setSaves(Number(e.target.value))}
-                      className="h-8 text-xs p-1 text-center rounded-lg border-border/80 bg-white"
-                    />
-                  </div>
-                </div>
-              </div>
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold text-ink">{tr("إبراز الفيديو كمميز")}</span>
+                  <span className="block text-[11px] text-ink-muted mt-0.5">
+                    {tr("يظهر بنجمة مميزة في قائمة الفيديوهات")}
+                  </span>
+                </span>
+              </label>
             </div>
 
-            {/* Right Column: Media upload and styles */}
-            <div className="space-y-4 flex flex-col justify-between">
-              <div className="space-y-4">
-                {/* Video Upload Section */}
-                <div className="space-y-2">
-                  <Label className="text-xs font-semibold text-ink">{tr("ملف الفيديو (MP4)")}</Label>
-                  <div className="border-2 border-dashed border-border/90 rounded-2xl p-4 bg-muted/20 flex flex-col items-center justify-center text-center relative hover:border-cherry-300 transition-colors">
+            {/* Media */}
+            <div className="space-y-6">
+              {/* Video */}
+              <section className="space-y-2.5">
+                <h3 className="text-xs font-bold text-ink">
+                  {tr("ملف الفيديو (MP4)")} <span className="text-cherry-600">*</span>
+                </h3>
+
+                {assetPath ? (
+                  <div className="rounded-2xl ring-1 ring-border/70 overflow-hidden bg-black">
+                    <video
+                      key={assetPath}
+                      src={assetPath}
+                      controls
+                      preload="metadata"
+                      className="w-full max-h-64 object-contain"
+                    />
+                    <div className="flex items-center gap-2 bg-background px-3 py-2">
+                      <label className="relative inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-cherry-700 ring-1 ring-cherry-200 hover:bg-cherry-50 cursor-pointer focus-within:ring-2">
+                        <Upload className="size-3.5" />
+                        {tr("استبدال الفيديو")}
+                        <input
+                          type="file"
+                          accept="video/mp4,video/*"
+                          onChange={handleVideoUpload}
+                          disabled={uploading}
+                          className="sr-only"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setAssetPath("")}
+                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      >
+                        <Trash2 className="size-3.5" />
+                        {tr("إزالة الفيديو")}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label className="relative flex flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-border/90 bg-muted/20 px-4 py-8 text-center cursor-pointer hover:border-cherry-300 hover:bg-cherry-50/40 transition-colors focus-within:ring-2 focus-within:ring-cherry-200">
                     <input
                       type="file"
                       accept="video/mp4,video/*"
                       onChange={handleVideoUpload}
                       disabled={uploading}
-                      className="absolute inset-0 opacity-0 cursor-pointer disabled:cursor-not-allowed"
+                      className="sr-only"
                     />
-                    <Upload className="size-6 text-cherry-600 mb-2" />
+                    <span className="size-11 rounded-2xl bg-cherry-100 text-cherry-600 grid place-items-center mb-1">
+                      <Upload className="size-5" />
+                    </span>
                     <span className="text-xs font-bold text-ink">{tr("اسحب الملف هنا أو انقر للتصفح")}</span>
-                    <span className="text-[10px] text-ink-muted mt-1 leading-normal">
+                    <span className="text-[11px] text-ink-muted">
                       {tr("أقصى حجم:")} {uploadConfig.maxSizeMb}MB · {tr("أقصى مدة:")} {uploadConfig.maxDurationSec}ثانية
                     </span>
+                  </label>
+                )}
+
+                {uploading && (
+                  <div className="space-y-1.5 p-3 rounded-xl bg-cherry-50/50 border border-cherry-100">
+                    <div className="flex justify-between items-center text-[11px] font-bold text-cherry-700">
+                      <span>{tr("جاري رفع الفيديو...")}</span>
+                      <span className="tabular-nums">{uploadProgress}%</span>
+                    </div>
+                    <Progress value={uploadProgress} className="h-1.5 bg-cherry-100" />
                   </div>
+                )}
 
-                  {/* Upload progress */}
-                  {uploading && (
-                    <div className="space-y-1.5 p-3 rounded-xl bg-cherry-50/50 border border-cherry-100">
-                      <div className="flex justify-between items-center text-[10px] font-bold text-cherry-700">
-                        <span>{tr("جاري رفع الفيديو...")}</span>
-                        <span>{uploadProgress}%</span>
-                      </div>
-                      <Progress value={uploadProgress} className="h-1.5 bg-cherry-100" />
-                    </div>
-                  )}
+                {uploadError && <InlineError message={uploadError} />}
 
-                  {uploadError && (
-                    <div className="flex items-start gap-2 p-3 rounded-xl border border-rose-200 bg-rose-50 text-[10px] text-rose-600 font-semibold leading-normal">
-                      <AlertTriangle className="size-4 shrink-0" />
-                      <span>{uploadError}</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Video URL manual override */}
-                <div className="space-y-2">
-                  <Label htmlFor="reel-url" className="text-xs font-semibold text-ink">
-                    {tr("أو أدخل رابط الفيديو مباشرة")}
-                  </Label>
+                <div className="relative">
+                  <Link2 className="size-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <Input
                     id="reel-url"
                     type="url"
-                    placeholder="https://..."
+                    dir="ltr"
+                    aria-label={tr("أو أدخل رابط الفيديو مباشرة")}
+                    placeholder={tr("أو أدخل رابط الفيديو مباشرة")}
                     value={assetPath}
                     onChange={(e) => setAssetPath(e.target.value)}
-                    className="rounded-xl border-border/80 focus-visible:ring-cherry-200 text-left"
-                    dir="ltr"
+                    className={cn(inputCls, "pl-9 text-left")}
                   />
                 </div>
-              </div>
+              </section>
 
-              {/* Preview Button or Box */}
-              <div className="pt-4 border-t border-border/60">
-                {assetPath ? (
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold text-ink block">{tr("أشاهد الفيديو")}</Label>
-                    <div className="aspect-[9/16] max-h-[160px] rounded-xl bg-black overflow-hidden relative border border-border/70 flex items-center justify-center mx-auto">
-                      <video
-                        key={assetPath}
-                        src={assetPath}
-                        controls
-                        className="w-full h-full object-contain"
-                        preload="metadata"
+              {/* Images */}
+              <section className="space-y-4">
+                <div className="space-y-2.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-xs font-bold text-ink">{tr("صورة الغلاف")}</h3>
+                    <span className="text-[11px] text-ink-muted">{tr("تظهر كمعاينة للفيديو في القائمة")}</span>
+                  </div>
+                  {coverImageUrl ? (
+                    <ImageTile
+                      src={coverImageUrl}
+                      label={tr("إزالة الصورة")}
+                      onRemove={removeCover}
+                      className="aspect-video"
+                    />
+                  ) : (
+                    <AddImageTile
+                      label={tr("إضافة صورة الغلاف")}
+                      onChange={handleCoverChange}
+                      className="aspect-video"
+                    />
+                  )}
+                </div>
+
+                <div className="space-y-2.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-xs font-bold text-ink">{tr("معرض الصور")}</h3>
+                    <span className="text-[11px] text-ink-muted tabular-nums" dir="ltr">
+                      {galleryImages.length}/{MAX_GALLERY_IMAGES}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {galleryImages.map((url) => (
+                      <ImageTile
+                        key={url}
+                        src={url}
+                        label={tr("إزالة الصورة")}
+                        onRemove={() => removeGalleryImage(url)}
+                        className="aspect-square"
                       />
-                    </div>
+                    ))}
+                    {galleryImages.length < MAX_GALLERY_IMAGES && (
+                      <AddImageTile
+                        multiple
+                        label={tr("إضافة صور")}
+                        onChange={handleGalleryChange}
+                        className="aspect-square"
+                      />
+                    )}
                   </div>
-                ) : (
-                  <div className="h-[120px] rounded-xl bg-muted/40 border border-border/60 flex flex-col items-center justify-center text-center p-4">
-                    <Film className="size-6 text-ink-muted mb-1" />
-                    <span className="text-[10px] text-ink-muted">{tr("لا يوجد فيديو للمعاينة حالياً")}</span>
-                  </div>
-                )}
-              </div>
-            </div>
+                </div>
 
-            <div className="col-span-full border-t border-border/60 pt-4 flex justify-end gap-2.5">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsFormOpen(false)}
-                className="rounded-full"
-              >
-                {tr("إلغاء")}
-              </Button>
-              <Button
-                type="submit"
-                disabled={uploading}
-                className="rounded-full bg-cherry-600 hover:bg-cherry-700 text-white font-semibold px-6 shadow-md"
-              >
-                {tr("حفظ ونشر الفيديو")}
-              </Button>
+                {imageUploads > 0 && (
+                  <div className="text-[11px] font-semibold text-cherry-700">{tr("جاري رفع الصور...")}</div>
+                )}
+                {imageError && <InlineError message={imageError} />}
+              </section>
             </div>
           </form>
+
+          <div className="flex items-center gap-2.5 border-t border-border/60 bg-background px-6 py-4">
+            <Button
+              type="submit"
+              form="reel-form"
+              disabled={uploading || imageUploads > 0}
+              className="rounded-full bg-cherry-600 hover:bg-cherry-700 text-white font-semibold px-6 shadow-md"
+            >
+              {tr("حفظ ونشر الفيديو")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleFormOpenChange(false)}
+              className="rounded-full"
+            >
+              {tr("إلغاء")}
+            </Button>
+            {(uploading || imageUploads > 0) && (
+              <span className="text-[11px] text-ink-muted me-auto">{tr("انتظر حتى ينتهي الرفع قبل الحفظ")}</span>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </AppShell>
@@ -967,21 +1110,113 @@ function ReelsPage() {
 
 // Subcomponents
 
+const inputCls = "h-10 rounded-xl border-border/80 focus-visible:ring-cherry-200";
+
+function Field({
+  label,
+  htmlFor,
+  required,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={htmlFor} className="text-xs font-semibold text-ink">
+        {label}
+        {required && <span className="text-cherry-600 ms-0.5">*</span>}
+      </Label>
+      {children}
+    </div>
+  );
+}
+
+function InlineError({ message }: { message: string }) {
+  return (
+    <div
+      role="alert"
+      className="flex items-start gap-2 p-3 rounded-xl border border-rose-200 bg-rose-50 text-[11px] text-rose-600 font-semibold leading-normal"
+    >
+      <AlertTriangle className="size-4 shrink-0" />
+      <span>{message}</span>
+    </div>
+  );
+}
+
+function ImageTile({
+  src,
+  label,
+  onRemove,
+  className,
+}: {
+  src: string;
+  label: string;
+  onRemove: () => void;
+  className?: string;
+}) {
+  return (
+    <div className={cn("relative overflow-hidden rounded-xl ring-1 ring-border/70 bg-muted/30", className)}>
+      <img src={src} alt="" loading="lazy" className="size-full object-cover" />
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={label}
+        title={label}
+        className="absolute top-1.5 left-1.5 size-6 rounded-full bg-black/60 text-white grid place-items-center hover:bg-rose-600 transition-colors cursor-pointer"
+      >
+        <X className="size-3.5" />
+      </button>
+    </div>
+  );
+}
+
+function AddImageTile({
+  label,
+  onChange,
+  multiple,
+  className,
+}: {
+  label: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  multiple?: boolean;
+  className?: string;
+}) {
+  return (
+    <label
+      className={cn(
+        "grid place-items-center rounded-xl border-2 border-dashed border-border/90 bg-muted/20 text-center cursor-pointer transition-colors hover:border-cherry-300 hover:bg-cherry-50/40 focus-within:ring-2 focus-within:ring-cherry-200",
+        className,
+      )}
+    >
+      <input type="file" accept="image/*" multiple={multiple} onChange={onChange} className="sr-only" />
+      <span className="flex flex-col items-center gap-1 px-2 text-[11px] font-semibold text-ink-muted">
+        <ImagePlus className="size-5 text-cherry-600" />
+        {label}
+      </span>
+    </label>
+  );
+}
+
 function ReelVideoPreview({
   assetPath,
+  coverUrl,
   topic,
   className,
   iconClassName = "size-16",
 }: {
   assetPath?: string;
+  coverUrl?: string;
   topic: ReelTopic;
   className?: string;
   iconClassName?: string;
 }) {
   const videoUrl = resolvePlayableVideoUrl(assetPath);
-  const IconComponent = CATEGORY_ICONS[topic] || Video;
-  const gradientClass =
-    CATEGORY_GRADIENTS[topic] || "from-blue-500 to-indigo-600";
+  const { byId } = useReelCategories();
+  const IconComponent = categoryIcon(byId.get(topic)) ?? Video;
+  const gradientClass = gradientFor(topic);
 
   return (
     <div
@@ -991,7 +1226,14 @@ function ReelVideoPreview({
         className,
       )}
     >
-      {videoUrl ? (
+      {coverUrl ? (
+        <img
+          src={coverUrl}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 size-full object-cover"
+        />
+      ) : videoUrl ? (
         <video
           src={videoUrl}
           className="absolute inset-0 size-full object-cover"
@@ -1017,14 +1259,18 @@ interface ReelCardProps {
 }
 
 function ReelCard({ reel: r, onEdit, onDelete }: ReelCardProps) {
-  const { tr } = useI18n();
-  const IconComponent = CATEGORY_ICONS[r.topic] || Video;
-  
+  const { tr, lang } = useI18n();
+  const { byId } = useReelCategories();
+  const category = byId.get(r.topic);
+  const IconComponent = categoryIcon(category);
+  const categoryName = category ? categoryLabel(category, lang, tr) : r.topic;
+
   return (
     <article className="group rounded-3xl bg-white ring-1 ring-border/70 overflow-hidden transition-all hover:-translate-y-0.5 hover:ring-cherry-200 hover:shadow-lg hover:shadow-cherry-100/50">
       <div className="relative aspect-[9/14] overflow-hidden">
         <ReelVideoPreview
           assetPath={r.assetPath}
+          coverUrl={r.coverImageUrl}
           topic={r.topic}
           className="size-full"
         />
@@ -1044,7 +1290,7 @@ function ReelCard({ reel: r, onEdit, onDelete }: ReelCardProps) {
           <div className="flex items-center justify-between text-[10px] font-semibold">
             <span className="inline-flex items-center gap-1 rounded-full bg-white/20 backdrop-blur px-2 py-0.5" dir="rtl">
               <IconComponent className="size-3.5 ml-1" />
-              <span>{tr(TOPIC_META[r.topic].label)}</span>
+              <span>{categoryName}</span>
             </span>
             <span className="tabular-nums bg-black/40 px-1.5 py-0.5 rounded">
               {r.duration}
@@ -1099,12 +1345,15 @@ function Metric({
 }
 
 function TrendingCard({ reel: r, rank }: { reel: Reel; rank: number }) {
-  const { tr } = useI18n();
+  const { tr, lang } = useI18n();
+  const { byId } = useReelCategories();
+  const trendingCategory = byId.get(r.topic);
   return (
     <div className="relative rounded-3xl bg-white ring-1 ring-border/70 overflow-hidden p-3 flex items-center gap-3 hover:ring-cherry-200 transition-colors" dir="rtl">
       <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl">
         <ReelVideoPreview
           assetPath={r.assetPath}
+          coverUrl={r.coverImageUrl}
           topic={r.topic}
           className="size-full"
           iconClassName="size-10"
@@ -1128,7 +1377,7 @@ function TrendingCard({ reel: r, rank }: { reel: Reel; rank: number }) {
             #{rank}
           </span>
           <span className="text-[10px] font-semibold rounded-full bg-cherry-50 text-cherry-600 px-2 py-0.5">
-            {tr(TOPIC_META[r.topic].label)}
+            {trendingCategory ? categoryLabel(trendingCategory, lang, tr) : r.topic}
           </span>
         </div>
         <h3 className="font-semibold text-[13px] leading-snug line-clamp-2">
