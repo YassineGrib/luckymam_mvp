@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/utils";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
 import {
@@ -80,15 +81,16 @@ const MATERNITY_ICONS: Record<MaternityStatus, React.ElementType> = {
 };
 
 // Safe Date/Timestamp formatter to prevent React render object errors
-function formatDateValue(val: any): string {
+function formatDateValue(val: unknown): string {
   if (!val) return "";
   // Check if it's a Firestore Timestamp
   if (typeof val === "object" && val !== null) {
-    if (typeof val.toMillis === "function") {
-      return new Date(val.toMillis()).toISOString().split("T")[0];
+    const ts = val as { toMillis?: () => number; seconds?: number };
+    if (typeof ts.toMillis === "function") {
+      return new Date(ts.toMillis()).toISOString().split("T")[0];
     }
-    if (typeof val.seconds === "number") {
-      return new Date(val.seconds * 1000).toISOString().split("T")[0];
+    if (typeof ts.seconds === "number") {
+      return new Date(ts.seconds * 1000).toISOString().split("T")[0];
     }
   }
   // Check if it is a Date instance
@@ -251,9 +253,9 @@ function UsersPage() {
         subscriptionEndDate: endIso,
         subscriptions: [newSub, ...updatedSubs],
       });
-    } catch (err: any) {
+    } catch (err) {
       console.error("Firestore grant subscription error:", err);
-      alert(`خطأ أثناء تفعيل الاشتراك: ${err.message}`);
+      alert(`خطأ أثناء تفعيل الاشتراك: ${errorMessage(err)}`);
     } finally {
       setSubscriptionBusy(false);
     }
@@ -278,9 +280,9 @@ function UsersPage() {
         subscriptionTier: active ? active.plan : "free",
         subscriptionEndDate: active?.endDate ?? null,
       });
-    } catch (err: any) {
+    } catch (err) {
       console.error("Firestore cancel subscription error:", err);
-      alert(`خطأ أثناء إلغاء الاشتراك: ${err.message}`);
+      alert(`خطأ أثناء إلغاء الاشتراك: ${errorMessage(err)}`);
     } finally {
       setSubscriptionBusy(false);
     }

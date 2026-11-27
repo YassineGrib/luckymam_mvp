@@ -61,7 +61,8 @@ import {
   updateDoc,
   runTransaction,
   where, 
-  getDocs 
+  getDocs,
+  type DocumentData,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
@@ -236,7 +237,7 @@ function MarketplaceOrdersPage() {
               wilaya: customerRaw.wilaya || "",
               address: customerRaw.address || "",
             },
-            items: itemsRaw.map((it: any) => ({
+            items: itemsRaw.map((it: DocumentData) => ({
               sku: it.sku || "",
               title: it.title || "",
               variant: it.variant || "",

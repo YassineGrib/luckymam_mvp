@@ -1,3 +1,4 @@
+import type { DocumentData } from "firebase/firestore";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useMemo } from "react";
 import {
@@ -55,12 +56,12 @@ function OverviewPage() {
   };
 
   // Firestore Real-Time States
-  const [users, setUsers] = useState<any[]>([]);
-  const [marketOrders, setMarketOrders] = useState<any[]>([]);
-  const [printOrders, setPrintOrders] = useState<any[]>([]);
-  const [albumClaims, setAlbumClaims] = useState<any[]>([]);
-  const [products, setProducts] = useState<any[]>([]);
-  const [notifications, setNotifications] = useState<any[]>([]);
+  const [users, setUsers] = useState<DocumentData[]>([]);
+  const [marketOrders, setMarketOrders] = useState<DocumentData[]>([]);
+  const [printOrders, setPrintOrders] = useState<DocumentData[]>([]);
+  const [albumClaims, setAlbumClaims] = useState<DocumentData[]>([]);
+  const [products, setProducts] = useState<DocumentData[]>([]);
+  const [notifications, setNotifications] = useState<DocumentData[]>([]);
   const [streamsReady, setStreamsReady] = useState({
     users: false,
     marketOrders: false,
@@ -174,7 +175,7 @@ function OverviewPage() {
   const totalItemsSold = useMemo(() => {
     return marketOrders.reduce((sum, o) => {
       const items = o.items || [];
-      return sum + items.reduce((s: number, item: any) => s + Number(item.qty || 1), 0);
+      return sum + items.reduce((s: number, item: DocumentData) => s + Number(item.qty || 1), 0);
     }, 0);
   }, [marketOrders]);
 
@@ -255,8 +256,8 @@ function OverviewPage() {
 
   // Combined Print requests (Print orders + VIP claims) sorted by date
   const combinedPrintOrders = useMemo(() => {
-    const mappedPrints = printOrders.map((o) => ({ ...o, isVipFree: false }));
-    const mappedClaims = albumClaims.map((c) => ({ ...c, isVipFree: true }));
+    const mappedPrints = printOrders.map((o): DocumentData => ({ ...o, isVipFree: false }));
+    const mappedClaims = albumClaims.map((c): DocumentData => ({ ...c, isVipFree: true }));
     const combined = [...mappedPrints, ...mappedClaims];
     return combined
       .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))

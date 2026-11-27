@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/utils";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
 import {
@@ -227,9 +228,9 @@ function MarketplaceInventoryPage() {
         delete copy[id];
         return copy;
       });
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error saving stock changes:", err);
-      alert(`خطأ أثناء تحديث المخزون: ${err.message}`);
+      alert(`خطأ أثناء تحديث المخزون: ${errorMessage(err)}`);
     } finally {
       setSavingId(null);
     }
@@ -248,7 +249,7 @@ function MarketplaceInventoryPage() {
         stock: newStock,
         status: nextStatus,
       });
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error doing quick stock addition:", err);
     }
   };

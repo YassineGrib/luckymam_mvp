@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/utils";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
 import {
@@ -187,9 +188,9 @@ function PrintOrdersPage() {
         statusUpdatedAt: new Date().toISOString().replace("T", " ").substring(0, 16),
         statusUpdatedBy: displayName,
       });
-    } catch (err: any) {
+    } catch (err) {
       console.error(`Error updating status for ${id} in ${targetCollection}:`, err);
-      alert(`خطأ أثناء تحديث الحالة: ${err.message}`);
+      alert(`خطأ أثناء تحديث الحالة: ${errorMessage(err)}`);
     }
   };
 

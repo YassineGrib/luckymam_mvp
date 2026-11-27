@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/utils";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, useEffect, useRef } from "react";
 import {
@@ -388,7 +389,7 @@ function CatalogPage() {
         },
         (err) => {
           console.error("Storage image upload error:", err);
-          setUploadError(`${tr("خطأ أثناء الرفع")}: ${err.message}`);
+          setUploadError(`${tr("خطأ أثناء الرفع")}: ${errorMessage(err)}`);
           setUploading(false);
         },
         async () => {
@@ -397,14 +398,14 @@ function CatalogPage() {
             setImageUrl(downloadUrl);
             setUploading(false);
             setUploadProgress(100);
-          } catch (err: any) {
-            setUploadError(`${tr("خطأ الحصول على رابط الصورة")}: ${err.message}`);
+          } catch (err) {
+            setUploadError(`${tr("خطأ الحصول على رابط الصورة")}: ${errorMessage(err)}`);
             setUploading(false);
           }
         }
       );
-    } catch (compressErr: any) {
-      setUploadError(`${tr("خطأ في ضغط الصورة")}: ${compressErr.message}`);
+    } catch (compressErr) {
+      setUploadError(`${tr("خطأ في ضغط الصورة")}: ${errorMessage(compressErr)}`);
       setUploading(false);
     }
   }
@@ -465,9 +466,9 @@ function CatalogPage() {
       }
       setIsFormOpen(false);
       setEditingProduct(null);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error saving product:", err);
-      alert(`${tr("خطأ أثناء الحفظ")}: ${err.message}`);
+      alert(`${tr("خطأ أثناء الحفظ")}: ${errorMessage(err)}`);
     }
   }
 
@@ -479,9 +480,9 @@ function CatalogPage() {
     try {
       const docRef = doc(db, "marketplace_products", prod.id);
       await updateDoc(docRef, { status: "archived" });
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error archiving product:", err);
-      alert(`خطأ أثناء الأرشفة: ${err.message}`);
+      alert(`خطأ أثناء الأرشفة: ${errorMessage(err)}`);
     }
   }
 

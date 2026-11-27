@@ -55,6 +55,8 @@ export type PrintOrder = {
   isVipFree: boolean;
   createdAt: string;
   status: PrintStatus;
+  statusUpdatedAt?: string;
+  statusUpdatedBy?: string;
   history: { status: PrintStatus; at: string; by: string }[];
 };
 

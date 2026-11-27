@@ -16,7 +16,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored === "1") setCollapsed(true);
-    } catch {}
+    } catch {
+      // storage unavailable (private mode / blocked): ignore
+    }
   }, []);
 
   const toggle = () => {
@@ -24,7 +26,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       const next = !c;
       try {
         window.localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
-      } catch {}
+      } catch {
+      // storage unavailable (private mode / blocked): ignore
+    }
       return next;
     });
   };

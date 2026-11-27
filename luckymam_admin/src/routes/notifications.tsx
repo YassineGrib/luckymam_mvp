@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/utils";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
 import {
@@ -313,9 +314,9 @@ function NotificationsPage() {
       setCtaUrl("");
       setSchedule(false);
       setScheduledAt("");
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error sending notification:", err);
-      alert(`خطأ أثناء الإرسال: ${err.message}`);
+      alert(`خطأ أثناء الإرسال: ${errorMessage(err)}`);
     } finally {
       setSending(false);
     }
@@ -325,9 +326,9 @@ function NotificationsPage() {
     if (!confirm(tr("هل أنتِ متأكدة من حذف هذا التنبيه نهائياً من السجل؟"))) return;
     try {
       await deleteDoc(doc(db, "notifications", id));
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error deleting notification:", err);
-      alert(`خطأ أثناء الحذف: ${err.message}`);
+      alert(`خطأ أثناء الحذف: ${errorMessage(err)}`);
     }
   }
 

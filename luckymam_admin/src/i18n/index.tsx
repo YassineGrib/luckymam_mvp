@@ -359,7 +359,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY) as Lang | null;
       if (stored && dict[stored]) setLangState(stored);
-    } catch {}
+    } catch {
+      // storage unavailable (private mode / blocked): ignore
+    }
   }, []);
 
   useEffect(() => {
@@ -373,7 +375,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setLangState(l);
     try {
       window.localStorage.setItem(STORAGE_KEY, l);
-    } catch {}
+    } catch {
+      // storage unavailable (private mode / blocked): ignore
+    }
   }, []);
 
   const value = useMemo<Ctx>(

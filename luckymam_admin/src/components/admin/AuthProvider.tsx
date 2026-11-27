@@ -73,7 +73,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       if (status !== "admin") {
         navigate({
           to: "/login",
-          search: status === "signed-in-not-admin" ? { reason: "not-admin" } : {},
+          search: {
+            reason: status === "signed-in-not-admin" ? "not-admin" : undefined,
+          },
         });
       }
     }

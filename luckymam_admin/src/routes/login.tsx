@@ -64,10 +64,11 @@ function LoginPage() {
         await signOut(auth);
         setError(tr("خطأ: هذا الحساب ليس مسؤولاً (Admin)."));
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
       let msg = tr("خطأ في تسجيل الدخول. يرجى التحقق من البيانات.");
-      if (err.code === "auth/invalid-credential" || err.code === "auth/user-not-found" || err.code === "auth/wrong-password") {
+      const code = (err as { code?: string }).code;
+      if (code === "auth/invalid-credential" || code === "auth/user-not-found" || code === "auth/wrong-password") {
         msg = tr("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
       }
       setError(msg);

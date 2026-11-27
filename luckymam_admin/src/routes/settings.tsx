@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/utils";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
@@ -112,14 +113,18 @@ function SettingsPage() {
     try {
       const stored = window.localStorage.getItem(THEME_KEY) as Theme | null;
       if (stored) setTheme(stored);
-    } catch {}
+    } catch {
+      // storage unavailable (private mode / blocked): ignore
+    }
   }, []);
 
   useEffect(() => {
     try {
       const stored = window.localStorage.getItem(NOTIFY_KEY);
       if (stored) setNotify(JSON.parse(stored));
-    } catch {}
+    } catch {
+      // storage unavailable (private mode / blocked): ignore
+    }
   }, []);
 
   const updateNotify = (patch: Partial<typeof notify>) => {
@@ -127,7 +132,9 @@ function SettingsPage() {
       const next = { ...prev, ...patch };
       try {
         window.localStorage.setItem(NOTIFY_KEY, JSON.stringify(next));
-      } catch {}
+      } catch {
+      // storage unavailable (private mode / blocked): ignore
+    }
       return next;
     });
   };
@@ -135,7 +142,9 @@ function SettingsPage() {
   useEffect(() => {
     try {
       window.localStorage.setItem(THEME_KEY, theme);
-    } catch {}
+    } catch {
+      // storage unavailable (private mode / blocked): ignore
+    }
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
 
@@ -185,9 +194,9 @@ function SettingsPage() {
         { merge: true },
       );
       alert(t("settings.savedSuccess") || "تم حفظ إعدادات المنصة بنجاح.");
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error saving global settings:", err);
-      alert(`خطأ أثناء حفظ الإعدادات: ${err.message}`);
+      alert(`خطأ أثناء حفظ الإعدادات: ${errorMessage(err)}`);
     } finally {
       setSaving(false);
     }
