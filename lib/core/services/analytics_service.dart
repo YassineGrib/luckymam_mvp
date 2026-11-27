@@ -106,8 +106,8 @@ class AnalyticsService {
           'errorType': errorType,
           'step': step,
           'platform': defaultTargetPlatform.name,
-          if (errorCode != null) 'errorCode': errorCode,
-          if (extraContext != null) 'context': extraContext,
+          'errorCode': ?errorCode,
+          'context': ?extraContext,
         })
         as Map,
   );

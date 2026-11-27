@@ -8,7 +8,6 @@ import '../../capsules/screens/create_capsule_screen.dart';
 import '../../health/screens/health_hub_screen.dart';
 import '../../pregnancy/screens/pregnancy_tracking_screen.dart';
 import '../../profile/models/profile_models.dart';
-import '../../profile/profile_screen.dart';
 import '../../profile/providers/profile_providers.dart';
 import '../../../shared/widgets/navigation/app_bottom_nav.dart';
 

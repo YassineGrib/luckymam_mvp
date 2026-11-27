@@ -27,11 +27,7 @@ Widget _wrap(Widget child, [Locale locale = const Locale('fr')]) {
 void main() {
   group('LM-ALB-004: Album Photo Replacement & Cropping', () {
     testWidgets('AlbumPhotoActionSheet renders all replacement and crop actions', (tester) async {
-      bool pickedFromMemories = false;
-      bool pickedFromGallery = false;
-      bool tookPhoto = false;
       bool cropped = false;
-      bool cleared = false;
 
       await tester.pumpWidget(
         _wrap(
@@ -40,11 +36,11 @@ void main() {
             subtitle: 'Gérer la photo',
             hasPhoto: true,
             accentColor: Colors.deepOrange,
-            onPickFromMemories: () => pickedFromMemories = true,
-            onPickFromGallery: () => pickedFromGallery = true,
-            onTakePhoto: () => tookPhoto = true,
+            onPickFromMemories: () {},
+            onPickFromGallery: () {},
+            onTakePhoto: () {},
             onCrop: () => cropped = true,
-            onClear: () => cleared = true,
+            onClear: () {},
           ),
         ),
       );

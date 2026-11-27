@@ -5,7 +5,6 @@ import '../../../core/extensions/l10n_extension.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/top_ambient_gradient.dart';
 import '../../capsules/screens/capsules_gallery.dart';
-import '../../profile/providers/profile_providers.dart';
 import '../widgets/assistant_shortcut_card.dart';
 import '../widgets/children_overview.dart';
 import '../widgets/daily_tip_card.dart';
@@ -34,7 +33,6 @@ class DashboardTab extends ConsumerWidget {
         ? AppColors.backgroundDark
         : AppColors.backgroundLight;
 
-    final hasBornChildren = ref.watch(hasBornChildrenProvider);
     final isPremium = ref.watch(isPremiumProvider);
     final isVip = ref.watch(isVipProvider);
 

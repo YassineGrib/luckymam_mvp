@@ -177,7 +177,7 @@ void main() {
       final sleepyColor = Emotion.sleepy.color;
       // Purple / Violet RGB typically has high red and blue with low green (e.g. 0x8B5CF6)
       // Our soft sky blue is 0xFF0284C7: R=2, G=132, B=199
-      expect(sleepyColor.value, 0xFF0284C7);
+      expect(sleepyColor.toARGB32(), 0xFF0284C7);
     });
   });
 }

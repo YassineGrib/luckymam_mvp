@@ -36,6 +36,7 @@ class SafeLog {
 }
 
 void safeDebugPrint(String? message, {int? wrapWidth}) {
-  if (kDebugMode && message != null)
+  if (kDebugMode && message != null) {
     debugPrint(SafeLog.text(message), wrapWidth: wrapWidth);
+  }
 }

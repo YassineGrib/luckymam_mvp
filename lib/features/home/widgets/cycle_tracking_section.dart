@@ -6,7 +6,6 @@ import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../profile/models/profile_models.dart';
-import '../../profile/profile_screen.dart';
 import '../../profile/providers/profile_providers.dart';
 import '../../../shared/widgets/navigation/app_bottom_nav.dart';
 

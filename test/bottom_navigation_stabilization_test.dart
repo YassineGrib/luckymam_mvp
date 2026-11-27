@@ -7,7 +7,6 @@ import 'package:lukymam_mvp/core/services/notification_service.dart';
 import 'package:lukymam_mvp/features/home/home_screen.dart';
 import 'package:lukymam_mvp/features/home/providers/home_providers.dart';
 import 'package:lukymam_mvp/features/home/widgets/personal_header.dart';
-import 'package:lukymam_mvp/features/notifications/models/app_notification.dart';
 import 'package:lukymam_mvp/features/notifications/notifications_screen.dart';
 import 'package:lukymam_mvp/features/notifications/providers/notifications_providers.dart';
 import 'package:lukymam_mvp/features/profile/models/profile_models.dart';

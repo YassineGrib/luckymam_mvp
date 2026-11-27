@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../profile/child_profile_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/extensions/l10n_extension.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../profile/child_profile_screen.dart';
 import '../../profile/edit_child_screen.dart';
-import '../../profile/profile_screen.dart';
-import '../../../shared/widgets/navigation/app_bottom_nav.dart';
 import '../providers/home_providers.dart';
 import 'child_summary_card.dart';
 

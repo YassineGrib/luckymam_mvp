@@ -12,7 +12,6 @@ import '../../assistant/avatar/mochi_state.dart';
 import '../../notifications/notifications_screen.dart';
 import '../../notifications/providers/notifications_providers.dart';
 import '../../profile/models/profile_models.dart';
-import '../../profile/profile_screen.dart';
 import '../../profile/providers/profile_providers.dart';
 import '../../../shared/widgets/navigation/app_bottom_nav.dart';
 import '../providers/home_providers.dart';

@@ -1,12 +1,9 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lukymam_mvp/features/capsules/models/capsule.dart';
 import 'package:lukymam_mvp/features/capsules/services/capsule_service.dart';
 import 'package:lukymam_mvp/features/profile/models/mother_stage.dart';
 import 'package:lukymam_mvp/features/profile/models/profile_models.dart';
 import 'package:lukymam_mvp/features/subscription/models/subscription_models.dart';
-
-Timestamp _ts(int y, int m, int d) => Timestamp.fromDate(DateTime(y, m, d));
 
 void main() {
   group('LM-ONB-005: Add children across any mother status', () {

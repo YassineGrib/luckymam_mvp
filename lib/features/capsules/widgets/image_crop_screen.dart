@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -194,7 +193,7 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
     if ((_currentAspectRatio - 4.0 / 5.0).abs() < 0.01) return 'Portrait 4:5';
     if ((_currentAspectRatio - 3.0 / 4.0).abs() < 0.01) return 'Classique 3:4';
     if ((_currentAspectRatio - 4.0 / 3.0).abs() < 0.01) return 'Paysage 4:3';
-    return '${_currentAspectRatio.toStringAsFixed(2)}';
+    return _currentAspectRatio.toStringAsFixed(2);
   }
 
   @override
