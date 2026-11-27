@@ -2306,7 +2306,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionTrustSecureSubtitle =>
-      'Certifié via Algérie Poste (Edahabia) et banques nationales (CIB) avec Chargily Pay';
+      'Certifié via Algérie Poste (Edahabia) et banques nationales (CIB) avec SATIM';
 
   @override
   String get subscriptionTrustInstantTitle => 'Activation immédiate';
@@ -2388,7 +2388,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionFaqA2 =>
-      'Oui, à 100%. La transaction s\'effectue directement sur la plateforme officielle 3D Secure certifiée par Algérie Poste et GIE Monétique via Chargily Pay.';
+      'Oui, à 100%. La transaction s\'effectue directement sur la plateforme officielle 3D Secure certifiée par Algérie Poste et GIE Monétique via SATIM.';
 
   @override
   String get subscriptionFaqQ3 =>
@@ -2410,7 +2410,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionPaymentPayButton =>
-      'Procéder au paiement sécurisé via Chargily Pay';
+      'Procéder au paiement sécurisé via SATIM';
 
   @override
   String get subscriptionPaymentRetry => 'Réessayer';
@@ -2461,7 +2461,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionLegalNotice =>
-      'Paiement officiel sécurisé via Chargily Pay & Algérie Poste. Activation immédiate.';
+      'Paiement officiel sécurisé via SATIM & Algérie Poste. Activation immédiate.';
 
   @override
   String subscriptionPlanPricePerMonth(int price) {

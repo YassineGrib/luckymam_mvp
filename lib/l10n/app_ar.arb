@@ -1063,7 +1063,7 @@
   "subscriptionVipBadge": "الأكثر تميزاً وقيمة",
   "subscriptionVipAlbumHighlight": "يشمل طباعة وشحن ألبوم صور فاخر لطفلكِ إلى باب منزلكِ مجاناً",
   "subscriptionTrustSecureTitle": "دفع جزائري آمن 100%",
-  "subscriptionTrustSecureSubtitle": "معتمد عبر شبكة بريد الجزائر (الذهبية) والبنوك الوطنية (CIB) عبر Chargily Pay",
+  "subscriptionTrustSecureSubtitle": "معتمد عبر شبكة بريد الجزائر (الذهبية) والبنوك الوطنية (CIB) عبر SATIM",
   "subscriptionTrustInstantTitle": "تفعيل فوري",
   "subscriptionTrustInstantSubtitle": "تُفتح جميع الميزات ورتبة VIP في حسابكِ بمجرد إتمام الدفع",
   "subscriptionTrustSupportTitle": "مرافقة ودعم مخصص",
@@ -1086,13 +1086,13 @@
   "subscriptionFaqQ1": "كيف أحصل على الألبوم المطبوع الفاخر الخاص بباقة VIP؟",
   "subscriptionFaqA1": "بمجرد اشتراككِ في باقة VIP، يمكنكِ الدخول لقسم 'طلب الألبوم المطبوع' واختيار أفضل صور وذكريات طفلكِ وعنوان الشحن، وسنقوم بطباعته بأعلى جودة وتوصيله لباب بيتكِ مجاناً في أي ولاية.",
   "subscriptionFaqQ2": "هل الدفع بالبطاقة الذهبية أو CIB آمن تماماً؟",
-  "subscriptionFaqA2": "نعم 100%. عملية الدفع تتم مباشرة عبر البوابة الوطنية المعتمدة برعاية بريد الجزائر والشبكة النقدية GIE Monétique عبر Chargily Pay مشفرة بأحدث بروتوكولات الأمان 3D Secure.",
+  "subscriptionFaqA2": "نعم 100%. عملية الدفع تتم مباشرة عبر البوابة الوطنية المعتمدة برعاية بريد الجزائر والشبكة النقدية GIE Monétique عبر SATIM مشفرة بأحدث بروتوكولات الأمان 3D Secure.",
   "subscriptionFaqQ3": "هل يمكنني الترقية من باقة Premium إلى باقة VIP لاحقاً؟",
   "subscriptionFaqA3": "نعم بكل سهولة، يمكنكِ الترقية في أي وقت للاستفادة فوراً من مزايا VIP وطباعة ألبوم طفلكِ.",
   "subscriptionPaymentMethodSelect": "اختر بطاقة الدفع",
   "subscriptionPaymentEdahabiaDesc": "عبر بطاقة الدفع لبريد الجزائر",
   "subscriptionPaymentCibDesc": "عبر البطاقة البنكية الوطنية",
-  "subscriptionPaymentPayButton": "المتابعة للدفع الآمن عبر Chargily Pay",
+  "subscriptionPaymentPayButton": "المتابعة للدفع الآمن عبر SATIM",
   "subscriptionPaymentRetry": "إعادة المحاولة",
   "subscriptionPaymentCancelled": "تم إلغاء عملية الدفع. يمكنكِ إعادة المحاولة في أي وقت.",
   "subscriptionPaymentSuccessModalTitle": "مبروك! أنتِ الآن عضوة VIP",
@@ -1113,7 +1113,7 @@
     }
   },
   "subscriptionViewDetails": "مقارنة المزايا الكاملة والأسئلة الشائعة",
-  "subscriptionLegalNotice": "دفع رسمي ومشفر عبر Chargily Pay وبريد الجزائر والشبكة النقدية. تفعيل فوري لكافة الميزات.",
+  "subscriptionLegalNotice": "دفع رسمي ومشفر عبر SATIM وبريد الجزائر والشبكة النقدية. تفعيل فوري لكافة الميزات.",
   "subscriptionPlanPricePerMonth": "{price} دج /شهر",
   "@subscriptionPlanPricePerMonth": {
     "placeholders": {

@@ -1128,7 +1128,7 @@
   "subscriptionVipBadge": "Le plus complet & avantageux",
   "subscriptionVipAlbumHighlight": "Comprend l'impression et la livraison à domicile gratuite de votre album photo souvenir",
   "subscriptionTrustSecureTitle": "Paiement 100% sécurisé",
-  "subscriptionTrustSecureSubtitle": "Certifié via Algérie Poste (Edahabia) et banques nationales (CIB) avec Chargily Pay",
+  "subscriptionTrustSecureSubtitle": "Certifié via Algérie Poste (Edahabia) et banques nationales (CIB) avec SATIM",
   "subscriptionTrustInstantTitle": "Activation immédiate",
   "subscriptionTrustInstantSubtitle": "Accès instantané à toutes les fonctionnalités dès la validation",
   "subscriptionTrustSupportTitle": "Accompagnement dédié",
@@ -1151,13 +1151,13 @@
   "subscriptionFaqQ1": "Comment recevoir mon album photo imprimé VIP ?",
   "subscriptionFaqA1": "Dès votre souscription VIP, accédez à la section 'Réclamer mon album', sélectionnez les moments forts de votre enfant et votre adresse. Nous imprimons et livrons votre album relié chez vous gratuitement dans les 58 wilayas.",
   "subscriptionFaqQ2": "Le paiement par carte Edahabia ou CIB est-il sécurisé ?",
-  "subscriptionFaqA2": "Oui, à 100%. La transaction s'effectue directement sur la plateforme officielle 3D Secure certifiée par Algérie Poste et GIE Monétique via Chargily Pay.",
+  "subscriptionFaqA2": "Oui, à 100%. La transaction s'effectue directement sur la plateforme officielle 3D Secure certifiée par Algérie Poste et GIE Monétique via SATIM.",
   "subscriptionFaqQ3": "Puis-je passer de Premium à VIP à tout moment ?",
   "subscriptionFaqA3": "Absolument, vous pouvez passer à la formule VIP quand vous le souhaitez pour commander votre album physique et débloquer les privilèges VIP.",
   "subscriptionPaymentMethodSelect": "Moyen de paiement",
   "subscriptionPaymentEdahabiaDesc": "Carte de paiement Algérie Poste",
   "subscriptionPaymentCibDesc": "Carte interbancaire nationale",
-  "subscriptionPaymentPayButton": "Procéder au paiement sécurisé via Chargily Pay",
+  "subscriptionPaymentPayButton": "Procéder au paiement sécurisé via SATIM",
   "subscriptionPaymentRetry": "Réessayer",
   "subscriptionPaymentCancelled": "Paiement non finalisé. Vous pouvez réessayer à tout moment.",
   "subscriptionPaymentSuccessModalTitle": "Félicitations ! Vous êtes membre VIP",
@@ -1178,7 +1178,7 @@
     }
   },
   "subscriptionViewDetails": "Voir le comparatif complet & FAQ",
-  "subscriptionLegalNotice": "Paiement officiel sécurisé via Chargily Pay & Algérie Poste. Activation immédiate.",
+  "subscriptionLegalNotice": "Paiement officiel sécurisé via SATIM & Algérie Poste. Activation immédiate.",
   "subscriptionPlanPricePerMonth": "{price} DZD /mois",
   "@subscriptionPlanPricePerMonth": {
     "placeholders": {

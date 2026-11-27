@@ -1,22 +1,20 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/extensions/l10n_extension.dart';
-import '../../../core/services/chargily_payment_service.dart';
+import '../../../core/services/satim_payment_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/top_ambient_gradient.dart';
 import '../models/subscription_models.dart';
-import '../providers/subscription_providers.dart';
 import '../subscription_plan_l10n.dart';
 import 'album_claim_screen.dart';
-import 'chargily_checkout_screen.dart';
+import 'payment_checkout_screen.dart';
 
-/// Streamlined Algerian Checkout Screen for Edahabia / CIB via Chargily Pay.
+/// Streamlined Algerian Checkout Screen for Edahabia / CIB via SATIM-IPAY.
 class PaymentScreen extends ConsumerStatefulWidget {
   final SubscriptionPlan selectedPlan;
 
@@ -263,7 +261,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
 
                       const SizedBox(height: AppSpacing.xl),
 
-                      // Primary CTA: Proceed to Chargily Pay
+                      // Primary CTA: Proceed to SATIM payment
                       SizedBox(
                         width: double.infinity,
                         height: 54,
@@ -656,10 +654,10 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     );
   }
 
+  /// Pays through SATIM-IPAY (CIB / Edahabia).
   Future<void> _handlePayment() async {
     final l10n = context.l10n;
     final plan = widget.selectedPlan;
-    final uid = FirebaseAuth.instance.currentUser?.uid ?? 'guest_user';
 
     HapticFeedback.mediumImpact();
     setState(() {
@@ -667,48 +665,29 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       _cancellationNotice = null;
     });
 
-    final result = await ChargilyPaymentService.createCheckout(
-      amount: plan.priceDZD,
-      userId: uid,
-      type: 'subscription',
+    await _payWithSatim(plan, l10n);
+  }
+
+  /// SATIM-IPAY flow. The server prices the plan, confirms the payment with
+  /// SATIM and activates the subscription, so nothing is upgraded client-side.
+  Future<void> _payWithSatim(
+    SubscriptionPlan plan,
+    AppLocalizations l10n,
+  ) async {
+    final language = Localizations.localeOf(context).languageCode;
+    final result = await SatimPaymentService.createCheckout(
       planTier: plan.tier.name,
-      customerName: FirebaseAuth.instance.currentUser?.displayName,
+      language: language,
     );
 
     if (!mounted) return;
     setState(() => _isProcessing = false);
 
-    if (result.success && result.checkoutUrl != null) {
-      final paid = await Navigator.push<bool>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => ChargilyCheckoutScreen(
-            checkoutUrl: result.checkoutUrl!,
-            checkoutId: result.checkoutId,
-            onSuccess: () {
-              ref.read(subscriptionActionsProvider.notifier).upgradeTo(
-                    plan.tier,
-                    successMessage: l10n.subscriptionSnackUpgradeSuccess(
-                      plan.localizedTitle(l10n),
-                    ),
-                  );
-            },
-          ),
-        ),
-      );
-
-      if (paid == true) {
-        if (!mounted) return;
-        _showSuccessCelebration(context, plan, l10n);
-      } else {
-        setState(() {
-          _cancellationNotice = l10n.subscriptionPaymentCancelled;
-        });
-      }
-    } else {
+    final formUrl = result.formUrl;
+    if (!result.success || formUrl == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result.errorMessage ?? l10n.checkoutErrorGeneric),
+          content: Text(l10n.checkoutErrorGeneric),
           backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -716,6 +695,27 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           ),
         ),
       );
+      return;
+    }
+
+    final paid = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PaymentCheckoutScreen(
+          checkoutUrl: formUrl,
+          checkoutId: result.orderNumber,
+          providerName: 'SATIM',
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+    if (paid == true) {
+      _showSuccessCelebration(context, plan, l10n);
+    } else {
+      setState(() {
+        _cancellationNotice = l10n.subscriptionPaymentCancelled;
+      });
     }
   }
 

@@ -6,17 +6,21 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 
-/// Screen to host Chargily Pay V2 Checkout page.
-class ChargilyCheckoutScreen extends StatefulWidget {
+/// Hosts the SATIM-IPAY payment page and closes when the server redirects to the success or failure URL.
+class PaymentCheckoutScreen extends StatefulWidget {
   final String checkoutUrl;
   final String? checkoutId;
   final String successUrl;
   final String failureUrl;
   final VoidCallback? onSuccess;
 
-  const ChargilyCheckoutScreen({
+  /// Label shown in the app bar.
+  final String providerName;
+
+  const PaymentCheckoutScreen({
     super.key,
     required this.checkoutUrl,
+    this.providerName = 'SATIM',
     this.checkoutId,
     this.successUrl = 'https://luckymam-app-dv.web.app/#/payment-success',
     this.failureUrl = 'https://luckymam-app-dv.web.app/#/payment-failure',
@@ -24,10 +28,10 @@ class ChargilyCheckoutScreen extends StatefulWidget {
   });
 
   @override
-  State<ChargilyCheckoutScreen> createState() => _ChargilyCheckoutScreenState();
+  State<PaymentCheckoutScreen> createState() => _PaymentCheckoutScreenState();
 }
 
-class _ChargilyCheckoutScreenState extends State<ChargilyCheckoutScreen> {
+class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
   late final WebViewController _controller;
   bool _isLoading = true;
   bool _hasLaunchedWeb = false;
@@ -115,9 +119,9 @@ class _ChargilyCheckoutScreenState extends State<ChargilyCheckoutScreen> {
                 color: const Color(0xFF5801A2).withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Text(
-                'Chargily Pay',
-                style: TextStyle(
+              child: Text(
+                widget.providerName,
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF5801A2),

@@ -1063,7 +1063,7 @@
   "subscriptionVipBadge": "Best Value & Most Popular",
   "subscriptionVipAlbumHighlight": "Includes a free premium printed photo album delivered right to your home",
   "subscriptionTrustSecureTitle": "100% Secure Payment",
-  "subscriptionTrustSecureSubtitle": "Certified via Algérie Poste (Edahabia) & national banks (CIB) through Chargily Pay",
+  "subscriptionTrustSecureSubtitle": "Certified via Algérie Poste (Edahabia) & national banks (CIB) through SATIM",
   "subscriptionTrustInstantTitle": "Instant Activation",
   "subscriptionTrustInstantSubtitle": "Immediate access to all features and VIP tier right upon payment",
   "subscriptionTrustSupportTitle": "Dedicated Mom Support",
@@ -1086,13 +1086,13 @@
   "subscriptionFaqQ1": "How do I claim my free printed VIP album?",
   "subscriptionFaqA1": "As soon as you upgrade to VIP, go to 'Claim Printed Album', select your child's favorite memories and enter your shipping address. We will print and deliver a premium hardcover album to your door anywhere in Algeria for free.",
   "subscriptionFaqQ2": "Is Edahabia and CIB payment secure?",
-  "subscriptionFaqA2": "100% secure. Payments are processed through the official national 3D Secure gateway certified by Algérie Poste and GIE Monétique via Chargily Pay.",
+  "subscriptionFaqA2": "100% secure. Payments are processed through the official national 3D Secure gateway certified by Algérie Poste and GIE Monétique via SATIM.",
   "subscriptionFaqQ3": "Can I upgrade from Premium to VIP later?",
   "subscriptionFaqA3": "Yes, you can upgrade to VIP at any time to order your printed album and unlock priority VIP perks.",
   "subscriptionPaymentMethodSelect": "Select Payment Method",
   "subscriptionPaymentEdahabiaDesc": "Algérie Poste card",
   "subscriptionPaymentCibDesc": "National interbank card",
-  "subscriptionPaymentPayButton": "Proceed to Secure Payment via Chargily Pay",
+  "subscriptionPaymentPayButton": "Proceed to Secure Payment via SATIM",
   "subscriptionPaymentRetry": "Try Again",
   "subscriptionPaymentCancelled": "Payment was cancelled. You can retry at any time.",
   "subscriptionPaymentSuccessModalTitle": "Congratulations! You are now a VIP Member",
@@ -1113,7 +1113,7 @@
     }
   },
   "subscriptionViewDetails": "View full feature comparison & FAQ",
-  "subscriptionLegalNotice": "Official encrypted payment via Chargily Pay & Algérie Poste. Instant activation.",
+  "subscriptionLegalNotice": "Official encrypted payment via SATIM & Algérie Poste. Instant activation.",
   "subscriptionPlanPricePerMonth": "{price} DZD /month",
   "@subscriptionPlanPricePerMonth": {
     "placeholders": {

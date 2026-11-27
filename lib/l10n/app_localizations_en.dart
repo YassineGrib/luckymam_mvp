@@ -2292,7 +2292,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionTrustSecureSubtitle =>
-      'Certified via Algérie Poste (Edahabia) & national banks (CIB) through Chargily Pay';
+      'Certified via Algérie Poste (Edahabia) & national banks (CIB) through SATIM';
 
   @override
   String get subscriptionTrustInstantTitle => 'Instant Activation';
@@ -2370,7 +2370,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionFaqA2 =>
-      '100% secure. Payments are processed through the official national 3D Secure gateway certified by Algérie Poste and GIE Monétique via Chargily Pay.';
+      '100% secure. Payments are processed through the official national 3D Secure gateway certified by Algérie Poste and GIE Monétique via SATIM.';
 
   @override
   String get subscriptionFaqQ3 => 'Can I upgrade from Premium to VIP later?';
@@ -2390,7 +2390,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionPaymentPayButton =>
-      'Proceed to Secure Payment via Chargily Pay';
+      'Proceed to Secure Payment via SATIM';
 
   @override
   String get subscriptionPaymentRetry => 'Try Again';
@@ -2441,7 +2441,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionLegalNotice =>
-      'Official encrypted payment via Chargily Pay & Algérie Poste. Instant activation.';
+      'Official encrypted payment via SATIM & Algérie Poste. Instant activation.';
 
   @override
   String subscriptionPlanPricePerMonth(int price) {

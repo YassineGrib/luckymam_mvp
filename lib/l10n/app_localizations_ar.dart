@@ -2285,7 +2285,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get subscriptionTrustSecureSubtitle =>
-      'معتمد عبر شبكة بريد الجزائر (الذهبية) والبنوك الوطنية (CIB) عبر Chargily Pay';
+      'معتمد عبر شبكة بريد الجزائر (الذهبية) والبنوك الوطنية (CIB) عبر SATIM';
 
   @override
   String get subscriptionTrustInstantTitle => 'تفعيل فوري';
@@ -2365,7 +2365,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get subscriptionFaqA2 =>
-      'نعم 100%. عملية الدفع تتم مباشرة عبر البوابة الوطنية المعتمدة برعاية بريد الجزائر والشبكة النقدية GIE Monétique عبر Chargily Pay مشفرة بأحدث بروتوكولات الأمان 3D Secure.';
+      'نعم 100%. عملية الدفع تتم مباشرة عبر البوابة الوطنية المعتمدة برعاية بريد الجزائر والشبكة النقدية GIE Monétique عبر SATIM مشفرة بأحدث بروتوكولات الأمان 3D Secure.';
 
   @override
   String get subscriptionFaqQ3 =>
@@ -2385,8 +2385,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get subscriptionPaymentCibDesc => 'عبر البطاقة البنكية الوطنية';
 
   @override
-  String get subscriptionPaymentPayButton =>
-      'المتابعة للدفع الآمن عبر Chargily Pay';
+  String get subscriptionPaymentPayButton => 'المتابعة للدفع الآمن عبر SATIM';
 
   @override
   String get subscriptionPaymentRetry => 'إعادة المحاولة';
@@ -2438,7 +2437,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get subscriptionLegalNotice =>
-      'دفع رسمي ومشفر عبر Chargily Pay وبريد الجزائر والشبكة النقدية. تفعيل فوري لكافة الميزات.';
+      'دفع رسمي ومشفر عبر SATIM وبريد الجزائر والشبكة النقدية. تفعيل فوري لكافة الميزات.';
 
   @override
   String subscriptionPlanPricePerMonth(int price) {
